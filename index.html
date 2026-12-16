@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Menu Digital 3D / AR — Café</title>
+  <title>Menu Digital AR — Café</title>
   <style>
     :root {
       --bg: #120f0c;
       --surface: #1e1812;
-      --surface-2: #282018;
+      --surface-2: #2a2118;
       --gold: #d4af37;
       --gold-soft: rgba(212, 175, 55, 0.16);
       --text: #f7f3eb;
@@ -43,11 +43,10 @@
 
     .top-bar {
       max-width: 960px;
-      margin: 0 auto 12px;
+      margin: 0 auto 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
     }
 
     .brand {
@@ -121,7 +120,6 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.04em;
       text-transform: uppercase;
       white-space: nowrap;
       cursor: pointer;
@@ -141,31 +139,6 @@
       padding: 0 16px;
     }
 
-    .hero-card {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.16), rgba(30, 24, 18, 0.95));
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .hero-card h2 {
-      font-size: 18px;
-      color: var(--gold);
-      margin-bottom: 4px;
-    }
-
-    .hero-card p {
-      font-size: 13px;
-      color: var(--muted);
-      max-width: 560px;
-    }
-
     .category-section {
       margin-bottom: 28px;
     }
@@ -182,7 +155,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
       gap: 14px;
     }
 
@@ -190,30 +163,71 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
     }
 
-    .card-top {
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+
+    .card-thumb {
+      width: 100%;
+      height: 155px;
+      background: linear-gradient(145deg, #2d2217, #17120d);
       display: flex;
-      align-items: flex-start;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-fallback {
+      font-size: 48px;
+    }
+
+    .ar-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(18, 15, 12, 0.88);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .card-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-row {
+      display: flex;
       justify-content: space-between;
-      gap: 10px;
+      align-items: flex-start;
+      gap: 8px;
     }
 
     .item-name {
       font-size: 15px;
       font-weight: 700;
-      color: var(--text);
-    }
-
-    .item-note {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
     }
 
     .item-price {
@@ -221,146 +235,210 @@
       font-weight: 700;
       color: var(--gold);
       white-space: nowrap;
-      text-align: right;
     }
 
-    .card-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn {
-      flex: 1;
-      padding: 9px 12px;
-      border-radius: 10px;
+    .item-note {
       font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      transition: 0.2s;
+      color: var(--muted);
     }
 
-    .btn-3d {
-      background: var(--gold-soft);
-      color: var(--gold);
-    }
-
-    .btn-3d:hover {
-      background: var(--gold);
-      color: #14100c;
-    }
-
-    .btn-ar {
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    .btn-ar:hover {
-      border-color: var(--gold);
-    }
-
-    /* Modal 3D / AR */
-    .modal-backdrop {
+    /* Action sheet ("Voir en AR") when clicking an item */
+    .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.72);
       display: none;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
+      z-index: 40;
       padding: 16px;
-      z-index: 50;
     }
 
-    .modal-backdrop.open {
+    .sheet-backdrop.open {
       display: flex;
     }
 
-    .modal {
+    .sheet {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: var(--surface);
       border: 1px solid var(--gold);
       border-radius: 20px;
-      padding: 18px;
-      position: relative;
-    }
-
-    .modal-header {
+      padding: 16px;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sheet-top {
+      display: flex;
+      gap: 12px;
       align-items: center;
-      margin-bottom: 12px;
     }
 
-    .modal-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--gold);
-    }
-
-    .close-btn {
-      background: none;
+    .sheet-img-box {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 4px 10px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 32px;
+    }
+
+    .sheet-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .btn-primary-ar {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--gold);
+      color: #14100c;
+      font-size: 14px;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    .stage {
-      height: 250px;
-      border-radius: 14px;
-      background: #0c0a08;
+    .btn-secondary {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      position: relative;
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-      perspective: 800px;
-      touch-action: none;
-      margin-bottom: 12px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
-    video#ar-video {
+    /* Fullscreen Table AR View */
+    .ar-view {
+      position: fixed;
+      inset: 0;
+      background: #090806;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .ar-view.open {
+      display: flex;
+    }
+
+    video#camFeed {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: none;
     }
 
-    .preview-3d {
+    .table-guide {
       position: relative;
       z-index: 2;
-      width: 150px;
-      height: 150px;
-      border-radius: 24px;
-      background: linear-gradient(145deg, #3b2d1f, #1a140e);
-      border: 2px solid var(--gold);
-      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.65);
+      margin: auto;
+      width: 240px;
+      height: 130px;
+      border-radius: 50%;
+      border: 2px dashed rgba(212, 175, 55, 0.75);
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.14), transparent 70%);
+      pointer-events: none;
+    }
+
+    .placed-item {
+      position: absolute;
+      z-index: 3;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%) scale(1);
       display: flex;
       flex-direction: column;
       align-items: center;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .placed-item:active {
+      cursor: grabbing;
+    }
+
+    .placed-visual {
+      width: 150px;
+      height: 150px;
+      border-radius: 22px;
+      background: rgba(30, 24, 18, 0.85);
+      border: 2px solid var(--gold);
+      box-shadow: 0 24px 36px rgba(0, 0, 0, 0.75);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-size: 64px;
+    }
+
+    .placed-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .table-shadow {
+      width: 130px;
+      height: 24px;
+      margin-top: -6px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.65);
+      filter: blur(5px);
+    }
+
+    .ar-hud-top {
+      position: relative;
+      z-index: 4;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78), transparent);
+    }
+
+    .ar-hud-bottom {
+      position: relative;
+      z-index: 4;
+      padding: 14px 16px 22px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ar-controls {
+      display: flex;
+      gap: 8px;
       justify-content: center;
-      text-align: center;
-      padding: 12px;
-      transform-style: preserve-3d;
-      transition: transform 0.08s linear;
     }
 
-    .preview-3d .emoji {
-      font-size: 42px;
-      margin-bottom: 6px;
-    }
-
-    .preview-3d .label {
-      font-size: 12px;
+    .ctrl-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(30, 24, 18, 0.9);
+      color: var(--text);
+      font-size: 13px;
       font-weight: 700;
-      color: var(--gold);
+      cursor: pointer;
     }
 
-    .stage-hint {
+    .ar-status {
       font-size: 12px;
       color: var(--muted);
       text-align: center;
@@ -374,168 +452,196 @@
         <div class="brand-badge">☕</div>
         <div>
           <h1>Nos Spécialités</h1>
-          <p>Menu Digital • Aperçu 3D &amp; AR</p>
+          <p>Enzel ala ay article w chouf "Voir en AR"</p>
         </div>
       </div>
     </div>
 
     <div class="search-box">
-      <input id="searchInput" type="search" placeholder="Rechercher un article (ex. Mojito, Crêpe, Café crème...)" />
+      <input id="searchInput" type="search" placeholder="Lawwej ala article..." />
     </div>
 
     <div class="tabs" id="categoryTabs"></div>
   </header>
 
-  <main>
-    <section class="hero-card">
-      <div>
-        <h2>Carte &amp; Aperçu interactif 3D / AR</h2>
-        <p>
-          Faites glisser pour tourner l'aperçu 3D ou testez la vue caméra AR sur mobile. Les articles marqués
-          <em>[À vérifier]</em> correspondent aux zones peu lisibles ou raturées sur la photo du cahier.
-        </p>
-      </div>
-    </section>
+  <main id="menuContainer"></main>
 
-    <div id="menuContainer"></div>
-  </main>
-
-  <div class="modal-backdrop" id="viewerModal" aria-hidden="true">
-    <div class="modal">
-      <div class="modal-header">
+  <!-- Sheet when clicking an item -->
+  <div class="sheet-backdrop" id="itemSheet" aria-hidden="true">
+    <div class="sheet">
+      <div class="sheet-top">
+        <div class="sheet-img-box" id="sheetImgBox">☕</div>
         <div>
-          <div class="modal-title" id="modalTitle">Article</div>
-          <div class="item-note" id="modalPrice"></div>
-        </div>
-        <button class="close-btn" id="closeModalBtn">Fermer</button>
-      </div>
-
-      <div class="stage" id="stage3d">
-        <video id="ar-video" autoplay playsinline muted></video>
-        <div class="preview-3d" id="previewBox">
-          <div class="emoji" id="modalEmoji">☕</div>
-          <div class="label" id="modalLabel">3D Preview</div>
+          <div class="item-name" id="sheetTitle">Article</div>
+          <div class="item-price" id="sheetPrice">0 DT</div>
+          <div class="item-note" id="sheetNote"></div>
         </div>
       </div>
+      <button class="btn-primary-ar" id="openArBtn">Voir en AR</button>
+      <button class="btn-secondary" id="closeSheetBtn">Sakker</button>
+    </div>
+  </div>
 
-      <div class="card-actions" style="margin-bottom: 8px;">
-        <button class="btn btn-3d" id="mode3dBtn">Vue 3D (Glisser)</button>
-        <button class="btn btn-ar" id="modeArBtn">Caméra AR</button>
+  <!-- Table AR Overlay -->
+  <div class="ar-view" id="arView" aria-hidden="true">
+    <video id="camFeed" autoplay playsinline muted></video>
+
+    <div class="ar-hud-top">
+      <div>
+        <div class="item-name" id="arItemName">Article</div>
+        <div class="item-price" id="arItemPrice"></div>
       </div>
-      <p class="stage-hint" id="stageHint">Glissez sur le bloc pour le faire pivoter en 3D.</p>
+      <button class="ctrl-btn" id="exitArBtn">Khrouj</button>
+    </div>
+
+    <div class="table-guide"></div>
+
+    <div class="placed-item" id="placedItem">
+      <div class="placed-visual" id="placedVisual">☕</div>
+      <div class="table-shadow"></div>
+    </div>
+
+    <div class="ar-hud-bottom">
+      <div class="ar-controls">
+        <button class="ctrl-btn" id="zoomOutBtn">-</button>
+        <button class="ctrl-btn" id="resetPosBtn">Wast ttawla</button>
+        <button class="ctrl-btn" id="zoomInBtn">+</button>
+      </div>
+      <div class="ar-status" id="arStatus">
+        Jarreb tswira ala ttawla w jarrek b sbe3ek bech t7otou f blasto.
+      </div>
     </div>
   </div>
 
   <script>
+    // T9der tzid image url fi kol item: image: "images/cafe-creme.jpg"
     const MENU_DATA = [
       {
         category: "Jus",
         emoji: "🥤",
         items: [
-          { name: "Citron", price: "3,400" },
-          { name: "Orange", price: "3,400" },
-          { name: "Fraise", price: "5000" },
-          { name: "Kiwi banane", price: "7000" },
-          { name: "Lait de poule", price: "7000" }
+          { name: "Citron", price: "3,400", image: "" },
+          { name: "Orange", price: "3,400", image: "" },
+          { name: "Fraise", price: "5000", image: "" },
+          { name: "Kiwi banane", price: "7000", image: "" },
+          { name: "Lait de poule", price: "7000", image: "" }
         ]
       },
       {
         category: "Ice Coffee",
         emoji: "🧊",
         items: [
-          { name: "American", price: "4000" },
-          { name: "Macchiato", price: "5000" },
-          { name: "Macchiato caramel", price: "6000" }
+          { name: "American", price: "4000", image: "" },
+          { name: "Macchiato", price: "5000", image: "" },
+          { name: "Macchiato caramel", price: "6000", image: "" }
         ]
       },
       {
         category: "Thé",
         emoji: "🍵",
         items: [
-          { name: "Thé", price: "2900" },
-          { name: "Café", price: "2500", note: "Exp : 2500" },
-          { name: "Amande", price: "3900" },
-          { name: "Américain", price: "3000" },
-          { name: "Baglaoua", price: "6000" }
+          { name: "Thé", price: "2900", image: "" },
+          { name: "Café", price: "2500", note: "Exp : 2500", image: "" },
+          { name: "Amande", price: "3900", image: "" },
+          { name: "Américain", price: "3000", image: "" },
+          { name: "Baglaoua", price: "6000", image: "" }
         ]
       },
       {
         category: "Café / Chaud",
         emoji: "☕",
         items: [
-          { name: "Cappuccino", price: "2700" },
-          { name: "Spécial", price: "3500" },
-          { name: "Café crème", price: "3000" },
-          { name: "Nescafé", price: "2900" },
-          { name: "Cappuccino", price: "3000", note: "2e ligne cappuccino sur le cahier" },
-          { name: "Chocolat chaud", price: "5000" }
+          { name: "Cappuccino", price: "2700", image: "" },
+          { name: "Spécial", price: "3500", image: "" },
+          { name: "Café crème", price: "3000", image: "" },
+          { name: "Nescafé", price: "2900", image: "" },
+          { name: "Cappuccino", price: "3000", note: "2e ligne fl cahier", image: "" },
+          { name: "Chocolat chaud", price: "5000", image: "" }
         ]
       },
       {
         category: "Mojito",
         emoji: "🍹",
         items: [
-          { name: "Virgin", price: "4000" },
-          { name: "Strawberry", price: "5000" },
-          { name: "Blueberry", price: "5000" },
-          { name: "Piña colada", price: "7000" },
-          { name: "Fruits des bois", price: "À vérifier", note: "Raturé / peu lisible sur le cahier [À vérifier]" }
+          { name: "Virgin", price: "4000", image: "" },
+          { name: "Strawberry", price: "5000", image: "" },
+          { name: "Blueberry", price: "5000", image: "" },
+          { name: "Piña colada", price: "7000", image: "" },
+          { name: "Fruits des bois", price: "À vérifier", note: "Raturé fl cahier [À vérifier]", image: "" }
         ]
       },
       {
         category: "Boisson",
         emoji: "💧",
         items: [
-          { name: "Eau 1L", price: "2000" },
-          { name: "Canette", price: "3000" }
+          { name: "Eau 1L", price: "2000", image: "" },
+          { name: "Canette", price: "3000", image: "" }
         ]
       },
       {
         category: "Crêpe",
         emoji: "🥞",
         items: [
-          { name: "Fromage", price: "5000" },
-          { name: "Thon fromage", price: "7000" },
-          { name: "Salé", price: "5000" },
-          { name: "Salé fruits de mer", price: "8000" },
-          { name: "Nutella", price: "8000" },
-          { name: "Nutella fruits secs", price: "À vérifier", note: "Mention 'Nutella fruits secs / Noisette / Choco / Pistache' [À vérifier]" },
-          { name: "Pistache", price: "À vérifier", note: "À confirmer sur le cahier [À vérifier]" }
+          { name: "Fromage", price: "5000", image: "" },
+          { name: "Thon fromage", price: "7000", image: "" },
+          { name: "Salé", price: "5000", image: "" },
+          { name: "Salé fruits de mer", price: "8000", image: "" },
+          { name: "Nutella", price: "8000", image: "" },
+          { name: "Nutella fruits secs", price: "À vérifier", note: "Noisette / Choco / Pistache [À vérifier]", image: "" },
+          { name: "Pistache", price: "À vérifier", note: "À vérifier fl cahier", image: "" }
         ]
       },
       {
         category: "Arôme",
         emoji: "✨",
         items: [
-          { name: "Vanille", price: "5000" },
-          { name: "Noisette", price: "5000 DT" },
-          { name: "Caramel", price: "5000 DT" },
-          { name: "Bol concentré", price: "1000 DT", note: "Écriture 'Boit concentré 1000 DT' [À vérifier]" },
-          { name: "Dose menthe", price: "1000 DT", note: "À confirmer sur le cahier [À vérifier]" }
+          { name: "Vanille", price: "5000", image: "" },
+          { name: "Noisette", price: "5000 DT", image: "" },
+          { name: "Caramel", price: "5000 DT", image: "" },
+          { name: "Bol concentré", price: "1000 DT", note: "Maktoub 'Boit concentré' [À vérifier]", image: "" },
+          { name: "Dose menthe", price: "1000 DT", note: "À vérifier fl cahier", image: "" }
         ]
       }
     ];
 
     let activeCategory = "Tout";
     let searchQuery = "";
-    let arStream = null;
-    let rotX = 0;
-    let rotY = 0;
-    let isDragging = false;
-    let startX = 0;
-    let startY = 0;
+    let selectedItem = null;
+    let selectedEmoji = "☕";
+    let camStream = null;
+
+    // Position & scale on table
+    let offsetX = 0;
+    let offsetY = 0;
+    let scale = 1;
+    let dragging = false;
+    let pointerStartX = 0;
+    let pointerStartY = 0;
 
     const tabsEl = document.getElementById("categoryTabs");
     const menuContainerEl = document.getElementById("menuContainer");
     const searchInputEl = document.getElementById("searchInput");
-    const modalEl = document.getElementById("viewerModal");
-    const modalTitleEl = document.getElementById("modalTitle");
-    const modalPriceEl = document.getElementById("modalPrice");
-    const modalEmojiEl = document.getElementById("modalEmoji");
-    const modalLabelEl = document.getElementById("modalLabel");
-    const previewBoxEl = document.getElementById("previewBox");
-    const stageHintEl = document.getElementById("stageHint");
-    const arVideoEl = document.getElementById("ar-video");
+
+    const sheetEl = document.getElementById("itemSheet");
+    const sheetImgBoxEl = document.getElementById("sheetImgBox");
+    const sheetTitleEl = document.getElementById("sheetTitle");
+    const sheetPriceEl = document.getElementById("sheetPrice");
+    const sheetNoteEl = document.getElementById("sheetNote");
+
+    const arViewEl = document.getElementById("arView");
+    const camFeedEl = document.getElementById("camFeed");
+    const arItemNameEl = document.getElementById("arItemName");
+    const arItemPriceEl = document.getElementById("arItemPrice");
+    const placedItemEl = document.getElementById("placedItem");
+    const placedVisualEl = document.getElementById("placedVisual");
+    const arStatusEl = document.getElementById("arStatus");
+
+    function renderMediaHTML(item, fallbackEmoji) {
+      if (item.image) {
+        return `<img src="${item.image}" alt="${item.name}" />`;
+      }
+      return `<span class="thumb-fallback">${fallbackEmoji}</span>`;
+    }
 
     function renderTabs() {
       const categories = ["Tout", ...MENU_DATA.map((c) => c.category)];
@@ -557,57 +663,41 @@
       menuContainerEl.innerHTML = "";
       const q = searchQuery.trim().toLowerCase();
 
-      MENU_DATA.forEach((catGroup) => {
-        if (activeCategory !== "Tout" && catGroup.category !== activeCategory) return;
+      MENU_DATA.forEach((group) => {
+        if (activeCategory !== "Tout" && group.category !== activeCategory) return;
 
-        const filteredItems = catGroup.items.filter(
-          (item) =>
+        const items = group.items.filter(
+          (it) =>
             !q ||
-            item.name.toLowerCase().includes(q) ||
-            catGroup.category.toLowerCase().includes(q) ||
-            (item.note && item.note.toLowerCase().includes(q))
+            it.name.toLowerCase().includes(q) ||
+            group.category.toLowerCase().includes(q)
         );
-
-        if (filteredItems.length === 0) return;
+        if (!items.length) return;
 
         const section = document.createElement("section");
         section.className = "category-section";
-
-        const title = document.createElement("h2");
-        title.className = "category-title";
-        title.textContent = `${catGroup.emoji} ${catGroup.category}`;
-        section.appendChild(title);
+        section.innerHTML = `<h2 class="category-title">${group.emoji} ${group.category}</h2>`;
 
         const grid = document.createElement("div");
         grid.className = "grid";
 
-        filteredItems.forEach((item) => {
+        items.forEach((item) => {
           const card = document.createElement("article");
           card.className = "card";
-
-          const priceDisplay = item.price === "À vérifier" ? "À vérifier" : `${item.price}`;
-
           card.innerHTML = `
-            <div class="card-top">
-              <div>
-                <div class="item-name">${item.name}</div>
-                ${item.note ? `<div class="item-note">${item.note}</div>` : ""}
-              </div>
-              <div class="item-price">${priceDisplay}</div>
+            <div class="card-thumb">
+              ${renderMediaHTML(item, group.emoji)}
+              <span class="ar-badge">Voir en AR</span>
             </div>
-            <div class="card-actions">
-              <button class="btn btn-3d" data-mode="3d">Voir en 3D</button>
-              <button class="btn btn-ar" data-mode="ar">Mode AR</button>
+            <div class="card-body">
+              <div class="card-row">
+                <div class="item-name">${item.name}</div>
+                <div class="item-price">${item.price}</div>
+              </div>
+              ${item.note ? `<div class="item-note">${item.note}</div>` : ""}
             </div>
           `;
-
-          card.querySelector('[data-mode="3d"]').addEventListener("click", () => {
-            openViewer(item, catGroup.emoji, "3d");
-          });
-          card.querySelector('[data-mode="ar"]').addEventListener("click", () => {
-            openViewer(item, catGroup.emoji, "ar");
-          });
-
+          card.addEventListener("click", () => openItemSheet(item, group.emoji));
           grid.appendChild(card);
         });
 
@@ -616,95 +706,109 @@
       });
     }
 
-    function openViewer(item, emoji, mode) {
-      rotX = 0;
-      rotY = 0;
-      updateTransform();
-      modalTitleEl.textContent = item.name;
-      modalPriceEl.textContent = item.price === "À vérifier" ? "Prix à vérifier" : `Prix : ${item.price}`;
-      modalEmojiEl.textContent = emoji;
-      modalLabelEl.textContent = item.name;
-      modalEl.classList.add("open");
-      modalEl.setAttribute("aria-hidden", "false");
+    function openItemSheet(item, emoji) {
+      selectedItem = item;
+      selectedEmoji = emoji;
+      sheetTitleEl.textContent = item.name;
+      sheetPriceEl.textContent = item.price;
+      sheetNoteEl.textContent = item.note || "";
+      sheetImgBoxEl.innerHTML = renderMediaHTML(item, emoji);
+      sheetEl.classList.add("open");
+      sheetEl.setAttribute("aria-hidden", "false");
+    }
 
-      if (mode === "ar") {
-        enableArMode();
+    function closeItemSheet() {
+      sheetEl.classList.remove("open");
+      sheetEl.setAttribute("aria-hidden", "true");
+    }
+
+    function applyPlacedTransform() {
+      placedItemEl.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) scale(${scale})`;
+    }
+
+    async function startTableAR() {
+      if (!selectedItem) return;
+      closeItemSheet();
+
+      offsetX = 0;
+      offsetY = 0;
+      scale = 1;
+      applyPlacedTransform();
+
+      arItemNameEl.textContent = selectedItem.name;
+      arItemPriceEl.textContent = selectedItem.price;
+      placedVisualEl.innerHTML = renderMediaHTML(selectedItem, selectedEmoji);
+
+      arViewEl.classList.add("open");
+      arViewEl.setAttribute("aria-hidden", "false");
+      arStatusEl.textContent = "T7all fl camera...";
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+          });
+          camFeedEl.srcObject = camStream;
+          arStatusEl.textContent = "Wajjeh ttawla w jarrek l'article b sbe3ek.";
+        } catch (err) {
+          arStatusEl.textContent = "Camera mch m7loula — jarreb t7rik l'article ala ttawla.";
+        }
       } else {
-        enable3dMode();
+        arStatusEl.textContent = "Navigateur ma ysupportich l'camera — jarreb t7rik l'article.";
       }
     }
 
-    function enable3dMode() {
-      stopCamera();
-      arVideoEl.style.display = "none";
-      stageHintEl.textContent = "Glissez sur le bloc pour le faire pivoter en 3D.";
-    }
-
-    async function enableArMode() {
-      stageHintEl.textContent = "Activation de la caméra AR...";
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        stageHintEl.textContent = "Caméra non supportée sur ce navigateur — aperçu 3D actif.";
-        return;
+    function stopTableAR() {
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
       }
-      try {
-        arStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } },
-          audio: false
-        });
-        arVideoEl.srcObject = arStream;
-        arVideoEl.style.display = "block";
-        stageHintEl.textContent = "Caméra AR active — déplacez ou faites pivoter l'aperçu.";
-      } catch (err) {
-        stageHintEl.textContent = "Accès caméra refusé ou indisponible — aperçu 3D actif.";
-      }
+      camFeedEl.srcObject = null;
+      arViewEl.classList.remove("open");
+      arViewEl.setAttribute("aria-hidden", "true");
     }
 
-    function stopCamera() {
-      if (arStream) {
-        arStream.getTracks().forEach((track) => track.stop());
-        arStream = null;
-      }
-    }
-
-    function closeViewer() {
-      stopCamera();
-      arVideoEl.style.display = "none";
-      modalEl.classList.remove("open");
-      modalEl.setAttribute("aria-hidden", "true");
-    }
-
-    function updateTransform() {
-      previewBoxEl.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
-    }
-
-    document.getElementById("closeModalBtn").addEventListener("click", closeViewer);
-    document.getElementById("mode3dBtn").addEventListener("click", enable3dMode);
-    document.getElementById("modeArBtn").addEventListener("click", enableArMode);
-
-    modalEl.addEventListener("click", (e) => {
-      if (e.target === modalEl) closeViewer();
+    document.getElementById("openArBtn").addEventListener("click", startTableAR);
+    document.getElementById("closeSheetBtn").addEventListener("click", closeItemSheet);
+    sheetEl.addEventListener("click", (e) => {
+      if (e.target === sheetEl) closeItemSheet();
     });
 
-    previewBoxEl.addEventListener("pointerdown", (e) => {
-      isDragging = true;
-      startX = e.clientX;
-      startY = e.clientY;
-      previewBoxEl.setPointerCapture(e.pointerId);
+    document.getElementById("exitArBtn").addEventListener("click", stopTableAR);
+    document.getElementById("zoomInBtn").addEventListener("click", () => {
+      scale = Math.min(2.2, +(scale + 0.15).toFixed(2));
+      applyPlacedTransform();
+    });
+    document.getElementById("zoomOutBtn").addEventListener("click", () => {
+      scale = Math.max(0.5, +(scale - 0.15).toFixed(2));
+      applyPlacedTransform();
+    });
+    document.getElementById("resetPosBtn").addEventListener("click", () => {
+      offsetX = 0;
+      offsetY = 0;
+      scale = 1;
+      applyPlacedTransform();
     });
 
-    previewBoxEl.addEventListener("pointermove", (e) => {
-      if (!isDragging) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      rotY += dx * 0.6;
-      rotX -= dy * 0.6;
-      startX = e.clientX;
-      startY = e.clientY;
-      updateTransform();
+    placedItemEl.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      pointerStartX = e.clientX;
+      pointerStartY = e.clientY;
+      placedItemEl.setPointerCapture(e.pointerId);
     });
 
-    previewBoxEl.addEventListener("pointerup", () => {
-      isDragging = false;
+    placedItemEl.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      offsetX += e.clientX - pointerStartX;
+      offsetY += e.clientY - pointerStartY;
+      pointerStartX = e.clientX;
+      pointerStartY = e.clientY;
+      applyPlacedTransform();
+    });
+
+    placedItemEl.addEventListener("pointerup", () => {
+      dragging = false;
     });
 
     searchInputEl.addEventListener("input", (e) => {
