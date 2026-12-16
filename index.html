@@ -1,49 +1,54 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#17130f" />
   <title>CAFFEINE — Menu, AR & Dashboard</title>
   <style>
     :root {
-      --bg: #0f0d0c;
-      --card: #1a1614;
-      --accent: #d4a373;
-      --accent-dark: #b08254;
-      --text: #f5efe6;
-      --muted: #9e958e;
-      --border: #2c2521;
+      --bg: #17130f;
+      --panel: #211b15;
+      --cream: #f5ead8;
+      --muted: #b9a991;
+      --gold: #d8a45b;
+      --line: #403326;
       --success: #2ecc71;
       --warning: #f39c12;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    * { box-sizing: border-box; }
 
     body {
-      background-color: var(--bg);
-      color: var(--text);
-      padding-bottom: 90px;
+      margin: 0;
+      background: radial-gradient(ellipse at top, #34251a 0, #17130f 48%);
+      color: var(--cream);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+      padding-bottom: 95px;
     }
 
-    header {
-      padding: 16px;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      background: rgba(15, 13, 12, 0.95);
-      backdrop-filter: blur(8px);
-      z-index: 100;
+    .wrap {
+      max-width: 900px;
+      margin: auto;
+      padding: 20px 18px 60px;
+    }
+
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      max-width: 900px;
-      margin: 0 auto;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
     }
 
-    header h1 {
-      font-size: 1.4rem;
-      letter-spacing: 3px;
-      color: var(--accent);
+    .brand-mini {
+      font-family: Georgia, serif;
+      letter-spacing: .16em;
+      color: var(--gold);
+      font-size: 16px;
+      font-weight: 600;
     }
 
     .nav-switch {
@@ -52,174 +57,240 @@
     }
 
     .nav-btn {
-      padding: 8px 14px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--cream);
       border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      cursor: pointer;
-      font-size: 0.85rem;
+      padding: 8px 13px;
+      font-size: 13px;
       font-weight: 600;
+      cursor: pointer;
     }
 
     .nav-btn.active {
-      background: var(--accent);
-      color: #0f0d0c;
-      border-color: var(--accent);
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #21170d;
     }
 
     .badge-count {
       background: #e74c3c;
-      color: white;
-      padding: 2px 6px;
+      color: #fff;
+      padding: 1px 6px;
       border-radius: 10px;
-      font-size: 0.75rem;
+      font-size: 11px;
       margin-left: 4px;
     }
 
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 16px;
+    header {
+      text-align: center;
+      padding: 24px 12px 22px;
+      border-bottom: 1px solid var(--line);
     }
 
-    /* Controls & Menu */
-    #searchInput {
+    .logo {
+      width: 68px;
+      height: 68px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+      color: var(--gold);
+      font-size: 30px;
+    }
+
+    .kicker { letter-spacing: .32em; text-transform: uppercase; color: var(--gold); font-size: 11px; }
+    h1 { font-family: Georgia, serif; font-weight: 500; font-size: clamp(42px, 9vw, 68px); letter-spacing: .12em; margin: 8px 0; }
+    .subtitle { color: var(--muted); font-size: 13px; letter-spacing: .08em; }
+
+    .tools {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #17130fee;
+      backdrop-filter: blur(12px);
+      padding: 16px 0 12px;
+    }
+
+    .search {
       width: 100%;
-      padding: 12px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 0.95rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 15px;
+      color: var(--cream);
+      font-size: 15px;
       outline: none;
     }
 
     .tabs {
       display: flex;
       gap: 8px;
-      overflow-x: auto;
-      padding: 12px 0;
+      overflow: auto;
+      padding: 12px 0 3px;
+      scrollbar-width: none;
     }
 
-    .tab {
-      padding: 8px 16px;
-      border-radius: 20px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      cursor: pointer;
+    .tabs button {
       white-space: nowrap;
-      font-size: 0.88rem;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 30px;
+      padding: 9px 14px;
+      font-size: 13px;
+      cursor: pointer;
     }
 
-    .tab.active {
-      background: var(--accent);
-      color: #0f0d0c;
-      font-weight: 600;
+    .tabs button.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #21170d;
+      font-weight: 700;
     }
 
-    .grid {
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 27px 0 12px;
+    }
+
+    .section-title h2 { font: 500 25px Georgia, serif; margin: 0; }
+    .section-title:after { content: ""; height: 1px; background: var(--line); flex: 1; }
+
+    .items {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
+    .item {
+      background: linear-gradient(145deg, #292118, #201a14);
+      border: 1px solid var(--line);
       border-radius: 16px;
-      overflow: hidden;
+      padding: 16px;
+      min-height: 115px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 12px;
     }
 
-    .card-img-wrap {
-      position: relative;
-      height: 170px;
-      background: #241e1b;
-    }
-
-    .card-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .ar-badge-btn {
-      position: absolute;
-      bottom: 10px;
-      right: 10px;
-      background: rgba(15, 13, 12, 0.88);
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      padding: 6px 10px;
-      border-radius: 20px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .card-body { padding: 14px; }
-
-    .card-header {
+    .item-top {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 6px;
+      align-items: flex-start;
+      gap: 12px;
     }
 
-    .card-title { font-weight: 600; }
-    .card-price { color: var(--accent); font-weight: 700; }
-    .card-desc { font-size: 0.84rem; color: var(--muted); }
+    .item-media-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
 
-    .add-btn {
-      width: 100%;
-      padding: 10px;
+    .item-thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .item h3 { font-size: 15px; margin: 0 0 5px; font-weight: 650; }
+    .item p { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.45; }
+
+    .price {
+      color: var(--gold);
+      font-weight: 700;
+      white-space: nowrap;
+      font-size: 14px;
+      padding-top: 2px;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .btn-ar, .btn-add {
       border-radius: 10px;
-      border: none;
-      background: var(--accent);
-      color: #0f0d0c;
+      padding: 7px 11px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    /* Cart Bar */
+    .btn-ar {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+    }
+
+    .btn-add {
+      background: var(--gold);
+      border: 1px solid var(--gold);
+      color: #21170d;
+    }
+
+    .note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 36px;
+      line-height: 1.7;
+    }
+
+    .empty { display: none; text-align: center; color: var(--muted); padding: 30px; }
+
+    /* شريط السلة السفلي */
     .cart-bar {
       position: fixed;
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 32px);
-      max-width: 868px;
-      background: var(--accent);
-      color: #0f0d0c;
-      padding: 14px 20px;
+      max-width: 864px;
+      background: var(--gold);
+      color: #21170d;
+      padding: 13px 18px;
       border-radius: 14px;
       display: none;
       justify-content: space-between;
+      align-items: center;
       font-weight: 700;
       cursor: pointer;
-      z-index: 200;
+      z-index: 20;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
     }
 
-    /* Modals */
+    /* نافذة السلة */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.85);
-      z-index: 300;
+      background: rgba(0,0,0,0.82);
+      z-index: 40;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
+
     .modal.open { display: flex; }
 
     .modal-content {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
       width: 100%;
       max-width: 440px;
       padding: 20px;
@@ -228,12 +299,12 @@
 
     .close-modal {
       position: absolute;
-      top: 12px;
-      right: 16px;
+      top: 10px;
+      right: 14px;
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 1.5rem;
+      font-size: 22px;
       cursor: pointer;
     }
 
@@ -243,22 +314,60 @@
       padding: 12px;
       border-radius: 12px;
       border: none;
-      background: var(--accent);
-      color: #0f0d0c;
+      background: var(--gold);
+      color: #21170d;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 14px;
       cursor: pointer;
     }
 
-    /* شاشة الكاميرا AR الحقيقية بتصويرة المنتج */
+    /* Dashboard */
+    .dash-card {
+      background: linear-gradient(145deg, #292118, #201a14);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 15px;
+      margin-top: 12px;
+    }
+
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .status-pill {
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-pending { background: rgba(243, 156, 18, 0.2); color: var(--warning); }
+    .status-done { background: rgba(46, 204, 113, 0.2); color: var(--success); }
+
+    .btn-sm {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* شاشة الكاميرا AR بتصويرة المنتج */
     #arCameraScreen {
       display: none;
       position: fixed;
       inset: 0;
       background: #000;
-      z-index: 500;
+      z-index: 60;
       overflow: hidden;
     }
+
     #arCameraScreen.open { display: block; }
 
     #cameraFeed {
@@ -272,12 +381,28 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%) scale(1);
-      width: 220px;
+      min-width: 160px;
+      max-width: 240px;
       border-radius: 16px;
+      border: 2px solid var(--gold);
+      background: rgba(33, 27, 21, 0.92);
+      color: var(--cream);
       box-shadow: 0 20px 40px rgba(0,0,0,0.7);
-      border: 2px solid var(--accent);
       touch-action: none;
       cursor: grab;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    #arProductOverlay img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ar-fallback-card {
+      padding: 24px 16px;
     }
 
     .ar-hud {
@@ -288,8 +413,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(15, 13, 12, 0.75);
-      padding: 10px 16px;
+      background: rgba(23, 19, 15, 0.8);
+      padding: 10px 14px;
       border-radius: 14px;
       backdrop-filter: blur(6px);
     }
@@ -299,283 +424,328 @@
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 13, 12, 0.8);
-      padding: 10px 18px;
+      background: rgba(23, 19, 15, 0.85);
+      padding: 10px 16px;
       border-radius: 20px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      font-size: 12px;
     }
 
-    /* Dashboard */
-    .dash-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-
-    .dash-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
-
-    .status-pill {
-      padding: 4px 10px;
-      border-radius: 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-    .status-pending { background: rgba(243, 156, 18, 0.2); color: var(--warning); }
-    .status-done { background: rgba(46, 204, 113, 0.2); color: var(--success); }
-
-    .dash-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .btn-sm {
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: none;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.82rem;
+    @media (max-width: 560px) {
+      .items { grid-template-columns: 1fr; }
+      .wrap { padding-inline: 15px; }
     }
   </style>
 </head>
 <body>
-
-  <header>
-    <h1>CAFFEINE</h1>
-    <div class="nav-switch">
-      <button class="nav-btn active" id="btnMenuView" onclick="switchView('menu')">Menu</button>
-      <button class="nav-btn" id="btnDashView" onclick="switchView('dashboard')">
-        Dashboard <span class="badge-count" id="pendingBadge">0</span>
-      </button>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand-mini">CAFFEINE</div>
+      <div class="nav-switch">
+        <button class="nav-btn active" id="btnMenuView" onclick="switchView('menu')">Menu</button>
+        <button class="nav-btn" id="btnDashView" onclick="switchView('dashboard')">
+          Dashboard <span class="badge-count" id="pendingBadge">0</span>
+        </button>
+      </div>
     </div>
-  </header>
 
-  <!-- واجهة المينيو للكليون -->
-  <div class="container" id="menuView">
-    <input type="text" id="searchInput" placeholder="Rechercher un produit..." />
-    <div class="tabs" id="categoryTabs">
-      <button class="tab active" data-cat="all">Tout</button>
-      <button class="tab" data-cat="hot">Cafés Chauds</button>
-      <button class="tab" data-cat="cold">Cafés Glacés</button>
-      <button class="tab" data-cat="bakery">Pâtisserie</button>
-    </div>
-    <div class="grid" id="menuGrid"></div>
-  </div>
+    <!-- واجهة المينيو -->
+    <div id="menuView">
+      <header>
+        <div class="logo">☕</div>
+        <div class="kicker">Coffee • Drinks • Moments</div>
+        <h1>CAFFEINE</h1>
+        <div class="subtitle">NOTRE MENU</div>
+      </header>
 
-  <!-- واجهة الـ Dashboard للكافيه -->
-  <div class="container" id="dashboardView" style="display: none;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-      <h2 style="color: var(--accent);">Commandes en direct</h2>
-      <button class="btn-sm" style="background:#e74c3c; color:white;" onclick="clearCompletedOrders()">Vider terminées</button>
+      <div class="tools">
+        <input class="search" id="search" type="search" placeholder="Rechercher une boisson…">
+        <nav class="tabs" id="tabs">
+          <button class="active" data-cat="all">Tout</button>
+          <button data-cat="Cafés">Cafés</button>
+          <button data-cat="Boissons froides">Boissons froides</button>
+          <button data-cat="Thés">Thés</button>
+          <button data-cat="Milkshakes">Milkshakes</button>
+        </nav>
+      </div>
+
+      <main id="menu"></main>
+      <div class="empty" id="empty">Aucun résultat trouvé.</div>
+
+      <footer class="note">
+        CAFFEINE · Merci de votre visite<br>
+        Les prix sont affichés en dinars tunisiens (DT).
+      </footer>
     </div>
-    <div id="ordersList"></div>
+
+    <!-- واجهة الداشبورد -->
+    <div id="dashboardView" style="display:none; padding-top:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="font:500 24px Georgia,serif; margin:0;">Commandes en direct</h2>
+        <span style="font-size:12px; color:var(--success);">● Firebase Live</span>
+      </div>
+      <div id="ordersList"></div>
+    </div>
   </div>
 
   <!-- شريط السلة -->
   <div class="cart-bar" id="cartBar" onclick="openCart()">
-    <span id="cartCount">0 articles</span>
-    <span>Commander • <span id="cartTotal">0.00</span> DT</span>
+    <span id="cartCount">0 article(s)</span>
+    <span>Commander • <span id="cartTotal">0.00 DT</span></span>
   </div>
 
-  <!-- نافذة تأكيد الكوموند -->
+  <!-- نافذة السلة -->
   <div class="modal" id="cartModal">
     <div class="modal-content">
       <button class="close-modal" onclick="closeModal('cartModal')">&times;</button>
-      <h2 style="margin-bottom: 12px; color: var(--accent);">Votre Panier</h2>
+      <h3 style="margin:0 0 12px; color:var(--gold);">Votre commande</h3>
       <div id="cartItemsContainer"></div>
-      <div style="margin-top: 14px; font-weight: 700; display: flex; justify-content: space-between;">
+      <div style="margin-top:14px; font-weight:700; display:flex; justify-content:space-between;">
         <span>Total :</span>
         <span id="modalTotal">0.00 DT</span>
       </div>
-      <input type="text" id="tableInput" placeholder="Numéro de table (ex: Table 4)" required
-        style="width:100%; margin-top:12px; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text);" />
-      <button class="order-submit-btn" onclick="submitOrderToDashboard()">Envoyer la commande</button>
+      <input type="text" id="tableInput" placeholder="Numéro de table ou nom (ex: Table 3)"
+        style="width:100%; margin-top:12px; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--cream);" />
+      <button class="order-submit-btn" id="submitOrderBtn" onclick="submitOrderToFirebase()">Envoyer au Dashboard</button>
     </div>
   </div>
 
-  <!-- شاشة الكاميرا AR بتصويرة المنتج متاعك -->
+  <!-- شاشة الكاميرا AR بتصويرة المنتج -->
   <div id="arCameraScreen">
     <video id="cameraFeed" autoplay playsinline></video>
-    <img id="arProductOverlay" src="" alt="Produit en AR" />
-    
+    <div id="arProductOverlay"></div>
+
     <div class="ar-hud">
       <div>
-        <strong id="arProductName" style="color: var(--accent);">Produit</strong>
-        <div style="font-size: 0.75rem; color: #ccc;">Glissez l'image sur votre table</div>
+        <strong id="arProductName" style="color:var(--gold);">Produit</strong>
+        <div style="font-size:11px; color:var(--muted);">Glissez l'image sur votre table</div>
       </div>
-      <button class="btn-sm" style="background:#e74c3c; color:white;" onclick="closeARCamera()">Fermer ✕</button>
+      <button class="btn-sm" style="background:#e74c3c; color:#fff;" onclick="closeARCamera()">Fermer ✕</button>
     </div>
 
     <div class="ar-controls-bottom">
-      <span style="font-size:0.8rem;">Taille :</span>
+      <span>Taille :</span>
       <input type="range" id="arScaleSlider" min="0.5" max="2" step="0.1" value="1" oninput="scaleARImage(this.value)" />
     </div>
   </div>
 
-  <script>
-    // عوّض هذا الجدول بقائمة منتجاتك وتصاورك الأصلية
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, onSnapshot, query, orderBy,
+      doc, updateDoc, deleteDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // 🔴 حط هنا معلومات firebaseConfig متاع مشروعك في Firebase
+    const firebaseConfig = {
+      apiKey: "VOTRE_API_KEY",
+      authDomain: "VOTRE_PROJET.firebaseapp.com",
+      projectId: "VOTRE_PROJET_ID",
+      storageBucket: "VOTRE_PROJET.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "1:000000000000:web:000000000000"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const ordersCol = collection(db, "orders");
+
+    // نفس القائمة والأسامي والأسعار من كودك القديم (وزدنا حقل img اختياري لتصويرة كل منتج)
     const products = [
-      {
-        id: 1,
-        name: "Cappuccino",
-        category: "hot",
-        price: 5.50,
-        desc: "Espresso intense avec mousse de lait onctueuse.",
-        img: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=600&q=80"
-      },
-      {
-        id: 2,
-        name: "Espresso",
-        category: "hot",
-        price: 3.50,
-        desc: "Café pur arabica torréfié artisanalement.",
-        img: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=600&q=80"
-      },
-      {
-        id: 3,
-        name: "Iced Caramel Latte",
-        category: "cold",
-        price: 7.50,
-        desc: "Double shot glacé, lait frais et caramel.",
-        img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80"
-      },
-      {
-        id: 4,
-        name: "Croissant Beurre",
-        category: "bakery",
-        price: 4.00,
-        desc: "Feuilletage croustillant doré au four.",
-        img: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80"
-      }
+      { id: 1, cat: "Cafés", name: "Espresso", desc: "Café court et intense", price: "À compléter", img: "" },
+      { id: 2, cat: "Cafés", name: "Direct", desc: "Café classique", price: "À compléter", img: "" },
+      { id: 3, cat: "Cafés", name: "Capucin", desc: "Café et mousse de lait", price: "À compléter", img: "" },
+      { id: 4, cat: "Cafés", name: "Cappuccino", desc: "Espresso, lait chaud et mousse", price: "À compléter", img: "" },
+      { id: 5, cat: "Cafés", name: "Café crème", desc: "Café doux avec crème de lait", price: "À compléter", img: "" },
+      { id: 6, cat: "Boissons froides", name: "Eau minérale", desc: "Bien fraîche", price: "À compléter", img: "" },
+      { id: 7, cat: "Boissons froides", name: "Jus frais", desc: "Préparé à la demande", price: "À compléter", img: "" },
+      { id: 8, cat: "Boissons froides", name: "Citronnade", desc: "Fraîche et acidulée", price: "À compléter", img: "" },
+      { id: 9, cat: "Thés", name: "Thé", desc: "Thé chaud", price: "À compléter", img: "" },
+      { id: 10, cat: "Thés", name: "Thé aux amandes", desc: "Thé traditionnel aux amandes", price: "À compléter", img: "" },
+      { id: 11, cat: "Milkshakes", name: "Milkshake chocolat", desc: "Lait frappé au chocolat", price: "À compléter", img: "" },
+      { id: 12, cat: "Milkshakes", name: "Milkshake vanille", desc: "Lait frappé à la vanille", price: "À compléter", img: "" }
     ];
 
+    const menu = document.getElementById("menu");
+    const search = document.getElementById("search");
+    const empty = document.getElementById("empty");
+    let category = "all";
     let cart = {};
-    let currentCategory = "all";
-    let orders = JSON.parse(localStorage.getItem("caffeine_orders") || "[]");
     let cameraStream = null;
 
-    // التنقل بين المينيو والداشبورد
-    function switchView(view) {
+    function getUnitPrice(price) {
+      if (typeof price === "number") return price;
+      const num = parseFloat(String(price).replace(",", ".").replace(/[^\d.]/g, ""));
+      return Number.isNaN(num) ? 0 : num;
+    }
+
+    function formatPrice(price) {
+      if (typeof price === "number") return `${price.toFixed(2)} DT`;
+      return price;
+    }
+
+    window.switchView = (view) => {
       document.getElementById("menuView").style.display = view === "menu" ? "block" : "none";
       document.getElementById("dashboardView").style.display = view === "dashboard" ? "block" : "none";
       document.getElementById("btnMenuView").classList.toggle("active", view === "menu");
       document.getElementById("btnDashView").classList.toggle("active", view === "dashboard");
-      if (view === "dashboard") renderDashboard();
+    };
+
+    function render() {
+      const q = search.value.trim().toLowerCase();
+      const filtered = products.filter(p =>
+        (category === "all" || p.cat === category) &&
+        (`${p.name} ${p.desc} ${p.cat}`).toLowerCase().includes(q)
+      );
+
+      menu.innerHTML = "";
+      const cats = [...new Set(filtered.map(p => p.cat))];
+
+      cats.forEach(cat => {
+        const section = document.createElement("section");
+        const heading = document.createElement("div");
+        heading.className = "section-title";
+        const h = document.createElement("h2");
+        h.textContent = cat;
+        heading.appendChild(h);
+        section.appendChild(heading);
+
+        const grid = document.createElement("div");
+        grid.className = "items";
+
+        filtered.filter(p => p.cat === cat).forEach(p => {
+          const card = document.createElement("article");
+          card.className = "item";
+
+          const top = document.createElement("div");
+          top.className = "item-top";
+
+          const mediaRow = document.createElement("div");
+          mediaRow.className = "item-media-row";
+
+          if (p.img) {
+            const thumb = document.createElement("img");
+            thumb.className = "item-thumb";
+            thumb.src = p.img;
+            thumb.alt = p.name;
+            mediaRow.appendChild(thumb);
+          }
+
+          const info = document.createElement("div");
+          const name = document.createElement("h3");
+          name.textContent = p.name;
+          const desc = document.createElement("p");
+          desc.textContent = p.desc;
+          info.append(name, desc);
+          mediaRow.appendChild(info);
+
+          const priceEl = document.createElement("div");
+          priceEl.className = "price";
+          priceEl.textContent = formatPrice(p.price);
+
+          top.append(mediaRow, priceEl);
+
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+
+          const arBtn = document.createElement("button");
+          arBtn.className = "btn-ar";
+          arBtn.textContent = "Voir en AR";
+          arBtn.onclick = () => openARCamera(p.id);
+
+          const addBtn = document.createElement("button");
+          addBtn.className = "btn-add";
+          addBtn.textContent = "+ Ajouter";
+          addBtn.onclick = () => addToCart(p.id);
+
+          actions.append(arBtn, addBtn);
+          card.append(top, actions);
+          grid.appendChild(card);
+        });
+
+        section.appendChild(grid);
+        menu.appendChild(section);
+      });
+
+      empty.style.display = filtered.length ? "none" : "block";
     }
 
-    // عرض المنتجات
-    function renderMenu() {
-      const query = document.getElementById("searchInput").value.toLowerCase();
-      const grid = document.getElementById("menuGrid");
-      grid.innerHTML = "";
-
-      products.filter(p => {
-        const matchCat = currentCategory === "all" || p.category === currentCategory;
-        const matchText = p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
-        return matchCat && matchText;
-      }).forEach(product => {
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-          <div>
-            <div class="card-img-wrap">
-              <img src="${product.img}" alt="${product.name}" />
-              <button class="ar-badge-btn" onclick="openARCamera(${product.id})">📷 Voir en AR</button>
-            </div>
-            <div class="card-body">
-              <div class="card-header">
-                <span class="card-title">${product.name}</span>
-                <span class="card-price">${product.price.toFixed(2)} DT</span>
-              </div>
-              <p class="card-desc">${product.desc}</p>
-            </div>
-          </div>
-          <div style="padding: 0 14px 14px;">
-            <button class="add-btn" onclick="addToCart(${product.id})">+ Ajouter</button>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    document.querySelectorAll(".tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentCategory = btn.dataset.cat;
-        renderMenu();
-      });
+    document.getElementById("tabs").addEventListener("click", e => {
+      const b = e.target.closest("button[data-cat]");
+      if (!b) return;
+      category = b.dataset.cat;
+      document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("active", x === b));
+      render();
     });
 
-    document.getElementById("searchInput").addEventListener("input", renderMenu);
+    search.addEventListener("input", render);
 
-    // السلة
-    function addToCart(id) {
+    window.addToCart = (id) => {
       cart[id] = (cart[id] || 0) + 1;
       updateCartUI();
-    }
+    };
 
-    function changeQty(id, delta) {
-      cart[id] += delta;
+    window.changeQty = (id, delta) => {
+      cart[id] = (cart[id] || 0) + delta;
       if (cart[id] <= 0) delete cart[id];
       updateCartUI();
       renderCartItems();
-    }
+    };
 
     function updateCartUI() {
-      let count = 0, total = 0;
+      let count = 0;
+      let total = 0;
       for (const [id, qty] of Object.entries(cart)) {
         const p = products.find(item => item.id == id);
-        if (p) { count += qty; total += p.price * qty; }
+        if (p) {
+          count += qty;
+          total += getUnitPrice(p.price) * qty;
+        }
       }
       const bar = document.getElementById("cartBar");
       bar.style.display = count > 0 ? "flex" : "none";
       document.getElementById("cartCount").textContent = `${count} article(s)`;
-      document.getElementById("cartTotal").textContent = total.toFixed(2);
+      document.getElementById("cartTotal").textContent = `${total.toFixed(2)} DT`;
       if (count === 0) closeModal("cartModal");
     }
 
-    function openCart() {
+    window.openCart = () => {
       renderCartItems();
       document.getElementById("cartModal").classList.add("open");
-    }
+    };
 
     function renderCartItems() {
       const container = document.getElementById("cartItemsContainer");
       container.innerHTML = "";
       let total = 0;
+
       for (const [id, qty] of Object.entries(cart)) {
         const p = products.find(item => item.id == id);
         if (!p) continue;
-        total += p.price * qty;
+        const subtotal = getUnitPrice(p.price) * qty;
+        total += subtotal;
+
         container.innerHTML += `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
-            <div><strong>${p.name}</strong><br><small style="color:var(--muted);">${(p.price * qty).toFixed(2)} DT</small></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--line);">
+            <div>
+              <strong>${p.name}</strong><br>
+              <small style="color:var(--muted);">${subtotal.toFixed(2)} DT</small>
+            </div>
             <div style="display:flex; gap:8px; align-items:center;">
-              <button class="btn-sm" onclick="changeQty(${p.id}, -1)">-</button>
+              <button class="btn-sm" style="background:var(--bg); color:var(--cream); border:1px solid var(--line);" onclick="changeQty(${p.id}, -1)">-</button>
               <span>${qty}</span>
-              <button class="btn-sm" onclick="changeQty(${p.id}, 1)">+</button>
+              <button class="btn-sm" style="background:var(--bg); color:var(--cream); border:1px solid var(--line);" onclick="changeQty(${p.id}, 1)">+</button>
             </div>
           </div>
         `;
       }
+
       document.getElementById("modalTotal").textContent = `${total.toFixed(2)} DT`;
     }
 
-    // إرسال الطلب للـ Dashboard
-    function submitOrderToDashboard() {
+    window.submitOrderToFirebase = async () => {
       const table = document.getElementById("tableInput").value.trim() || "Comptoir";
       const items = [];
       let total = 0;
@@ -583,106 +753,114 @@
       for (const [id, qty] of Object.entries(cart)) {
         const p = products.find(item => item.id == id);
         if (p) {
-          items.push({ name: p.name, qty, subtotal: p.price * qty });
-          total += p.price * qty;
+          const subtotal = getUnitPrice(p.price) * qty;
+          items.push({ name: p.name, qty, subtotal });
+          total += subtotal;
         }
       }
 
       if (items.length === 0) return;
 
-      const newOrder = {
-        id: Date.now(),
-        table,
-        items,
-        total,
-        status: "pending",
-        time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
-      };
+      const btn = document.getElementById("submitOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "Envoi...";
 
-      orders.unshift(newOrder);
-      localStorage.setItem("caffeine_orders", JSON.stringify(orders));
+      try {
+        await addDoc(ordersCol, {
+          table,
+          items,
+          total,
+          status: "pending",
+          time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+          createdAt: serverTimestamp()
+        });
 
-      cart = {};
-      updateCartUI();
-      closeModal("cartModal");
-      updatePendingBadge();
-      alert("✅ Commande envoyée au Dashboard !");
-    }
-
-    // عرض وإدارة الطلبات في الـ Dashboard
-    function renderDashboard() {
-      const list = document.getElementById("ordersList");
-      if (orders.length === 0) {
-        list.innerHTML = `<p style="color:var(--muted);">Aucune commande pour le moment.</p>`;
-        return;
+        cart = {};
+        document.getElementById("tableInput").value = "";
+        updateCartUI();
+        closeModal("cartModal");
+        alert("Commande envoyée au Dashboard !");
+      } catch (err) {
+        alert("Erreur d'envoi : vérifiez firebaseConfig.");
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Envoyer au Dashboard";
       }
+    };
 
-      list.innerHTML = orders.map(o => `
-        <div class="dash-card">
-          <div class="dash-header">
-            <div>
-              <strong style="font-size:1.05rem;">📍 ${o.table}</strong>
-              <span style="color:var(--muted); font-size:0.82rem; margin-left:8px;">🕒 ${o.time}</span>
+    const q = query(ordersCol, orderBy("createdAt", "desc"));
+    onSnapshot(q, (snapshot) => {
+      const list = document.getElementById("ordersList");
+      let pendingCount = 0;
+      let html = "";
+
+      snapshot.forEach((docSnap) => {
+        const o = docSnap.data();
+        const docId = docSnap.id;
+        if (o.status === "pending") pendingCount++;
+
+        html += `
+          <div class="dash-card">
+            <div class="dash-header">
+              <div>
+                <strong>${o.table}</strong>
+                <span style="color:var(--muted); font-size:12px; margin-left:8px;">${o.time || ""}</span>
+              </div>
+              <span class="status-pill ${o.status === "pending" ? "status-pending" : "status-done"}">
+                ${o.status === "pending" ? "En attente" : "Prête"}
+              </span>
             </div>
-            <span class="status-pill ${o.status === 'pending' ? 'status-pending' : 'status-done'}">
-              ${o.status === 'pending' ? 'En attente' : 'Prête'}
-            </span>
+            <div style="font-size:13px; line-height:1.6;">
+              ${(o.items || []).map(i => `• ${i.qty}x ${i.name} (${Number(i.subtotal || 0).toFixed(2)} DT)`).join("<br>")}
+            </div>
+            <div style="margin-top:10px; font-weight:700; color:var(--gold);">Total : ${Number(o.total || 0).toFixed(2)} DT</div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              ${o.status === "pending"
+                ? `<button class="btn-sm" style="background:var(--success); color:#000;" onclick="markOrderDone('${docId}')">Prête</button>`
+                : ""}
+              <button class="btn-sm" style="background:#3a2f24; color:var(--cream);" onclick="deleteOrder('${docId}')">Supprimer</button>
+            </div>
           </div>
-          <div style="font-size:0.9rem; line-height:1.6;">
-            ${o.items.map(i => `• ${i.qty}x ${i.name} (${i.subtotal.toFixed(2)} DT)`).join("<br>")}
-          </div>
-          <div style="margin-top:10px; font-weight:700; color:var(--accent);">Total : ${o.total.toFixed(2)} DT</div>
-          <div class="dash-actions">
-            ${o.status === 'pending' 
-              ? `<button class="btn-sm" style="background:var(--success); color:#000;" onclick="markOrderDone(${o.id})">✓ Marquer Prête</button>` 
-              : ''}
-            <button class="btn-sm" style="background:#2c2521; color:#fff;" onclick="deleteOrder(${o.id})">Supprimer</button>
-          </div>
-        </div>
-      `).join("");
-    }
+        `;
+      });
 
-    function markOrderDone(orderId) {
-      const order = orders.find(o => o.id === orderId);
-      if (order) order.status = "done";
-      localStorage.setItem("caffeine_orders", JSON.stringify(orders));
-      renderDashboard();
-      updatePendingBadge();
-    }
+      list.innerHTML = html || `<p style="color:var(--muted);">Aucune commande pour le moment.</p>`;
+      document.getElementById("pendingBadge").textContent = pendingCount;
+    });
 
-    function deleteOrder(orderId) {
-      orders = orders.filter(o => o.id !== orderId);
-      localStorage.setItem("caffeine_orders", JSON.stringify(orders));
-      renderDashboard();
-      updatePendingBadge();
-    }
+    window.markOrderDone = async (docId) => {
+      await updateDoc(doc(db, "orders", docId), { status: "done" });
+    };
 
-    function clearCompletedOrders() {
-      orders = orders.filter(o => o.status === "pending");
-      localStorage.setItem("caffeine_orders", JSON.stringify(orders));
-      renderDashboard();
-      updatePendingBadge();
-    }
+    window.deleteOrder = async (docId) => {
+      await deleteDoc(doc(db, "orders", docId));
+    };
 
-    function updatePendingBadge() {
-      const count = orders.filter(o => o.status === "pending").length;
-      document.getElementById("pendingBadge").textContent = count;
-    }
-
-    // كاميرا AR بتصويرة المنتج متاعك + تحريك وتكبير باللمس
+    // AR بتصويرة المنتج نفسه
     const arOverlay = document.getElementById("arProductOverlay");
     let posX = 0, posY = 0, startX = 0, startY = 0, currentScale = 1;
 
-    async function openARCamera(productId) {
+    window.openARCamera = async (productId) => {
       const product = products.find(p => p.id === productId);
       if (!product) return;
 
-      arOverlay.src = product.img;
       document.getElementById("arProductName").textContent = product.name;
+      if (product.img) {
+        arOverlay.innerHTML = `<img src="${product.img}" alt="${product.name}" />`;
+      } else {
+        arOverlay.innerHTML = `
+          <div class="ar-fallback-card">
+            <div style="font-size:32px; margin-bottom:6px;">☕</div>
+            <div style="font-weight:700; color:var(--gold);">${product.name}</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">${formatPrice(product.price)}</div>
+          </div>
+        `;
+      }
+
       posX = 0; posY = 0; currentScale = 1;
       document.getElementById("arScaleSlider").value = 1;
       updateARTransform();
-
       document.getElementById("arCameraScreen").classList.add("open");
 
       try {
@@ -694,26 +872,25 @@
       } catch (err) {
         alert("Impossible d'accéder à la caméra. Vérifiez les permissions ou utilisez HTTPS.");
       }
-    }
+    };
 
-    function closeARCamera() {
+    window.closeARCamera = () => {
       document.getElementById("arCameraScreen").classList.remove("open");
       if (cameraStream) {
         cameraStream.getTracks().forEach(track => track.stop());
         cameraStream = null;
       }
-    }
+    };
 
-    function scaleARImage(val) {
+    window.scaleARImage = (val) => {
       currentScale = val;
       updateARTransform();
-    }
+    };
 
     function updateARTransform() {
       arOverlay.style.transform = `translate(calc(-50% + ${posX}px), calc(-50% + ${posY}px)) scale(${currentScale})`;
     }
 
-    // تحريك تصويرة المنتج باللمس أو الماوس فوق الكاميرا
     arOverlay.addEventListener("pointerdown", e => {
       startX = e.clientX - posX;
       startY = e.clientY - posY;
@@ -727,12 +904,11 @@
       updateARTransform();
     });
 
-    function closeModal(id) {
+    window.closeModal = (id) => {
       document.getElementById(id).classList.remove("open");
-    }
+    };
 
-    renderMenu();
-    updatePendingBadge();
+    render();
   </script>
 </body>
 </html>
