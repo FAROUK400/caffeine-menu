@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17130f">
+<title>CAFFEINE 3D Menu</title>
+
+<style>
+:root {
+  --bg:#17130f;
+  --gold:#d8a45b;
+  --cream:#f7eddf;
+  --panel:#281e15;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:radial-gradient(ellipse at top,#49301d,#17130f 70%);
+  color:var(--cream);
+  font-family:Arial,sans-serif;
+}
+header {
+  text-align:center;
+  padding:35px 15px 25px;
+}
+.logo {
+  font-size:48px;
+  color:var(--gold);
+}
+h1 {
+  font-family:Georgia,serif;
+  font-size:48px;
+  letter-spacing:9px;
+  margin:8px;
+}
+header p {color:#c6ad8e}
+.badge {
+  color:var(--gold);
+  letter-spacing:4px;
+  font-size:11px;
+}
+.search {
+  width:100%;
+  padding:15px;
+  border-radius:15px;
+  background:#281e15;
+  color:white;
+  border:1px solid #76552f;
+  font-size:15px;
+  outline:none;
+}
+.toolbar {
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:#17130ff2;
+  padding:12px;
+}
+.tabs {
+  display:flex;
+  overflow-x:auto;
+  gap:8px;
+  padding:12px 0;
+}
+.tabs button {
+  white-space:nowrap;
+  border:1px solid #76552f;
+  background:#281e15;
+  color:white;
+  padding:10px 15px;
+  border-radius:25px;
+}
+.tabs button.active {
+  background:var(--gold);
+  color:#21170d;
+}
+main {
+  padding:12px;
+  max-width:1100px;
+  margin:auto;
+}
+.section {margin:25px 0}
+.section h2 {
+  font-family:Georgia,serif;
+  font-size:26px;
+  color:var(--gold);
+}
+.items {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+.item {
+  background:linear-gradient(145deg,#39291b,#211811);
+  border:1px solid #70502d;
+  border-radius:18px;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:transform .25s,box-shadow .25s;
+  box-shadow:0 10px 25px #0005;
+}
+.item:active {
+  transform:scale(.97) rotateY(3deg);
+}
+.visual {
+  height:130px;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(circle,#614326,#281b11);
+  font-size:65px;
+  text-shadow:0 8px 20px #0008;
+  transform:translateZ(15px);
+}
+.info {padding:12px}
+.info h3 {
+  font-size:14px;
+  margin:0 0 8px;
+}
+.info p {
+  font-size:11px;
+  color:#c4ad91;
+  min-height:25px;
+}
+.bottom {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 12px 13px;
+  gap:5px;
+}
+.price {
+  color:#f2c77e;
+  font-weight:bold;
+  font-size:13px;
+}
+.add {
+  border:0;
+  background:var(--gold);
+  border-radius:20px;
+  padding:9px 12px;
+  font-weight:bold;
+}
+.cartbar {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  padding:12px;
+  background:#211811;
+  border-top:1px solid #76552f;
+  z-index:10;
+}
+.cartbar button {
+  width:100%;
+  padding:15px;
+  background:var(--gold);
+  border:0;
+  border-radius:13px;
+  font-weight:bold;
+  font-size:15px;
+}
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:20;
+  background:#000c;
+  align-items:flex-end;
+}
+.modal.open {display:flex}
+.sheet {
+  background:#281e15;
+  width:100%;
+  max-height:85vh;
+  overflow:auto;
+  padding:22px;
+  border-radius:22px 22px 0 0;
+}
+.sheet input {
+  width:100%;
+  padding:14px;
+  margin:10px 0;
+  border-radius:10px;
+  border:1px solid #76552f;
+  background:#17130f;
+  color:white;
+}
+.cartline {
+  display:flex;
+  justify-content:space-between;
+  padding:12px 0;
+  border-bottom:1px solid #59432e;
+}
+.total {
+  color:var(--gold);
+  font-size:20px;
+  font-weight:bold;
+  margin:20px 0;
+}
+.send {
+  width:100%;
+  padding:15px;
+  background:#25D366;
+  border:0;
+  border-radius:12px;
+  font-weight:bold;
+  font-size:15px;
+}
+.close {
+  float:right;
+  padding:8px 12px;
+  background:#49301d;
+  color:white;
+  border:0;
+  border-radius:10px;
+}
+footer {
+  text-align:center;
+  padding:40px 10px 110px;
+  color:#b9a991;
+  font-size:12px;
+}
+@media(min-width:700px) {
+  .items {grid-template-columns:repeat(3,1fr)}
+  .visual {height:180px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">☕</div>
+  <div class="badge">COFFEE · DRINKS · MOMENTS</div>
+  <h1>CAFFEINE</h1>
+  <p>Découvrez notre menu en expérience 3D</p>
+</header>
+
+<div class="toolbar">
+  <input class="search" id="search"
+  placeholder="Rechercher un produit...">
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<main id="menu"></main>
+
+<footer>
+  CAFFEINE · Merci de votre visite
+  <br>Prix en dinars tunisiens (DT)
+</footer>
+
+<div class="cartbar">
+  <button id="openCart">
+    🛒 Mon panier · <span id="count">0</span>
+  </button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <button class="close" id="close">Fermer ✕</button>
+    <h2>Votre commande</h2>
+    <div id="lines"></div>
+    <label>Numéro de table</label>
+    <input id="table" placeholder="Numéro de table">
+    <div class="total" id="total">Total : 0.000 DT</div>
+    <button class="send" id="send">
+      Commander sur WhatsApp
+    </button>
+  </div>
+</div>
+
+<script>
+const products = [
+ {name:"Espresso",cat:"Cafés",price:null,icon:"☕"},
+ {name:"Americano",cat:"Cafés",price:3,icon:"☕"},
+
+ {name:"Citronnade",cat:"Boissons froides",price:3,icon:"🍋"},
+ {name:"Orange",cat:"Boissons froides",price:3.5,icon:"🍊"},
+ {name:"Kiwi Banane",cat:"Boissons froides",price:7,icon:"🥝"},
+ {name:"Jus de fraise",cat:"Boissons froides",price:null,icon:"🍓"},
+ {name:"Jus de kiwi",cat:"Boissons froides",price:null,icon:"🥝"},
+
+ {name:"Baklawa",cat:"Desserts",price:6,icon:"🍯"},
+
+ {name:"Crêpe Fromage",cat:"Crêpes",price:5,icon:"🧀"},
+ {name:"Crêpe Salée",cat:"Crêpes",price:5,icon:"🥞"},
+ {name:"Crêpe Salée Fruits Secs",cat:"Crêpes",price:8,icon:"🥜"},
+ {name:"Crêpe Thon Fromage",cat:"Crêpes",price:7,icon:"🧀"},
+ {name:"Crêpe Nutella",cat:"Crêpes",price:8,icon:"🍫"},
+ {name:"Crêpe Nutella Fruits Secs",cat:"Crêpes",price:11,icon:"🥞"},
+
+ {name:"Milkshake",cat:"Milkshakes",price:null,icon:"🥤"}
+];
+
+let category="Tout";
+let cart={};
+
+const categories=["Tout",...new Set(products.map(p=>p.cat))];
+
+function renderTabs(){
+ document.getElementById("tabs").innerHTML=
+ categories.map(c=>`
+ <button class="${category===c?"active":""}"
+ onclick="choose('${c}')">${c}</button>
+ `).join("");
+}
+
+function choose(c){
+ category=c;
+ renderTabs();
+ render();
+}
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const filtered=products.filter(p=>
+ (category==="Tout"||p.cat===category)&&
+ p.name.toLowerCase().includes(q)
+ );
+ let html="";
+ categories.slice(1).forEach(c=>{
+ const list=filtered.filter(p=>p.cat===c);
+ if(!list.length)return;
+ html+=`<section class="section">
+ <h2>${c}</h2>
+ <div class="items">`;
+ list.forEach(p=>{
+ const i=products.indexOf(p);
+ html+=`
+ <article class="item">
+ <div class="visual">${p.icon}</div>
+ <div class="info">
+ <h3>${p.name}</h3>
+ <p>${p.cat}</p>
+ </div>
+ <div class="bottom">
+ <span class="price">
+ ${p.price===null?"Prix à confirmer":p.price.toFixed(3)+" DT"}
+ </span>
+ <button class="add" onclick="add(${i})">+ Ajouter</button>
+ </div>
+ </article>`;
+ });
+ html+="</div></section>";
+ });
+ document.getElementById("menu").innerHTML=
+ html||"<p>Aucun produit trouvé.</p>";
+}
+
+function add(i){
+ cart[i]=(cart[i]||0)+1;
+ updateCount();
+}
+
+function updateCount(){
+ document.getElementById("count").textContent=
+ Object.values(cart).reduce((a,b)=>a+b,0);
+}
+
+function showCart(){
+ let html="",total=0;
+ Object.keys(cart).forEach(k=>{
+ const p=products[k],qty=cart[k];
+ html+=`<div class="cartline">
+ <span>${p.name} × ${qty}</span>
+ <span>${p.price===null?"À confirmer":
+ (p.price*qty).toFixed(3)+" DT"}</span>
+ </div>`;
+ if(p.price!==null)total+=p.price*qty;
+ });
+ document.getElementById("lines").innerHTML=
+ html||"Votre panier est vide.";
+ document.getElementById("total").textContent=
+ "Total : "+total.toFixed(3)+" DT";
+ document.getElementById("modal").classList.add("open");
+}
+
+document.getElementById("openCart").onclick=showCart;
+document.getElementById("close").onclick=()=>{
+ document.getElementById("modal").classList.remove("open");
+};
+document.getElementById("search").addEventListener("input",render);
+
+document.getElementById("send").onclick=()=>{
+ const table=document.getElementById("table").value.trim();
+ if(!Object.keys(cart).length){
+ alert("Votre panier est vide.");
+ return;
+ }
+ if(!table){
+ alert("Veuillez saisir votre numéro de table.");
+ return;
+ }
+
+ let message="☕ *COMMANDE CAFFEINE*%0A";
+ message+="Table : "+encodeURIComponent(table)+"%0A%0A";
+ let total=0;
+
+ Object.keys(cart).forEach(k=>{
+ const p=products[k],qty=cart[k];
+ message+=encodeURIComponent(p.name+" x "+qty);
+ if(p.price===null){
+ message+=" - Prix à confirmer";
+ }else{
+ total+=p.price*qty;
+ message+=" - "+(p.price*qty).toFixed(3)+" DT";
+ }
+ message+="%0A";
+ });
+
+ message+="%0ATotal : "+total.toFixed(3)+" DT";
+ message+="%0AMerci !";
+
+ const phone="21629395992";
+ window.open("https://wa.me/"+phone+"?text="+message,"_blank");
+};
+
+renderTabs();
+render();
+</script>
+</body>
+</html>
