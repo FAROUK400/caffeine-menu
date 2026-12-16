@@ -3,398 +3,855 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NOS SPÉCIALITÉS — Menu Digital 3D & AR</title>
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <title>Nos Spécialités — Menu Digital 3D/AR &amp; Dashboard</title>
   <style>
+    /* ==========================================================================
+       DESIGN TOKENS & WARM ESPRESSO + GOLD AESTHETIC
+       ========================================================================== */
     :root {
-      --bg: #110c08;
-      --surface: #1e1610;
-      --surface-2: #291e15;
-      --gold: #d6a449;
-      --gold-bright: #f4c668;
-      --gold-soft: rgba(214, 164, 73, 0.14);
-      --border: rgba(214, 164, 73, 0.25);
-      --text: #f7f1e7;
-      --muted: #b8a895;
-      --danger: #e05a5a;
-      --radius: 18px;
+      --bg-obsidian: #120e0b;
+      --bg-espresso: #1d1611;
+      --bg-card: #261c15;
+      --bg-card-elevated: #31241b;
+      --gold-primary: #d4af37;
+      --gold-bright: #f3d27a;
+      --gold-glow: rgba(212, 175, 55, 0.16);
+      --text-main: #f7f1e8;
+      --text-secondary: #cbbba6;
+      --text-muted: #988671;
+      --success: #34d399;
+      --danger: #f87171;
+      --border-subtle: rgba(212, 175, 55, 0.18);
+      --border-strong: rgba(243, 210, 122, 0.45);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.45);
+      --shadow-gold: 0 0 24px rgba(212, 175, 55, 0.16);
+      --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
-      background: radial-gradient(circle at top, #271b11 0%, var(--bg) 65%);
-      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.12), transparent 48%),
+        radial-gradient(circle at 85% 25%, rgba(120, 72, 32, 0.16), transparent 45%),
+        var(--bg-obsidian);
+      color: var(--text-main);
       min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-obsidian);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.32);
+      border-radius: var(--radius-pill);
+    }
+
+    /* ==========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================== */
+    .app-shell {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
       padding-bottom: 92px;
     }
 
-    header {
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: rgba(17, 12, 8, 0.95);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px 8px;
+      z-index: 40;
+      background: rgba(18, 14, 11, 0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    .container {
-      max-width: 980px;
+    .topbar-inner {
+      max-width: 1120px;
       margin: 0 auto;
-    }
-
-    .top-nav {
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 8px;
+      flex-wrap: wrap;
     }
 
-    .logo-circle {
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .brand-emblem {
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      border: 1.5px solid var(--gold);
-      background: var(--gold-soft);
+      background: linear-gradient(145deg, #2d2016, #140f0c);
+      border: 1.5px solid var(--gold-primary);
       display: grid;
       place-items: center;
-      font-size: 18px;
-      color: var(--gold);
+      box-shadow: var(--shadow-gold);
       flex-shrink: 0;
     }
 
-    .nav-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text);
-      text-align: center;
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
     }
 
-    .nav-actions {
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--gold-bright), var(--gold-primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .mode-switch {
       display: flex;
       align-items: center;
-      gap: 8px;
+      background: var(--bg-espresso);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 2px;
     }
 
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--gold);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      font-size: 15px;
+    .mode-btn {
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
+      color: #19120b;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.3);
+    }
+
+    .icon-pill-btn {
       position: relative;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      transition: var(--transition);
     }
 
-    .icon-btn:hover {
-      background: var(--gold);
-      color: #140f0a;
+    .icon-pill-btn:hover {
+      border-color: var(--gold-primary);
+      background: var(--bg-card-elevated);
     }
 
     .cart-badge {
-      position: absolute;
-      top: -4px;
-      right: -4px;
-      background: var(--gold);
-      color: #140f0a;
-      font-size: 10px;
+      background: var(--gold-primary);
+      color: #16100a;
+      font-size: 0.7rem;
       font-weight: 800;
-      min-width: 18px;
-      height: 18px;
-      border-radius: 999px;
-      display: grid;
+      min-width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: inline-grid;
       place-items: center;
       padding: 0 4px;
     }
 
-    .search-wrap {
-      display: none;
-      margin-bottom: 8px;
+    /* ==========================================================================
+       MENU VIEW: SEARCH, CATEGORY TABS & FEATURED BANNER
+       ========================================================================== */
+    .menu-container {
+      padding: 14px 16px 0;
     }
 
-    .search-wrap.open {
-      display: block;
-    }
-
-    .search-wrap input {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-
-    .cat-tabs {
+    .hero-heading-row {
       display: flex;
-      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-heading {
+      font-size: clamp(1.18rem, 3.2vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .franco-pill {
+      font-size: 0.72rem;
+      color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.11);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .search-row {
+      margin-bottom: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold-primary);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 36px 0 38px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-espresso);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-input:focus {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 0 3px var(--gold-glow);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 4px;
+    }
+
+    .category-bar {
+      display: flex;
+      gap: 8px;
       overflow-x: auto;
+      padding: 4px 0 12px;
       scrollbar-width: none;
     }
 
-    .cat-tabs::-webkit-scrollbar {
+    .category-bar::-webkit-scrollbar {
       display: none;
     }
 
-    .cat-tab {
-      background: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      color: var(--muted);
-      font-size: 11.5px;
+    .cat-pill {
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      padding: 6px 2px 8px;
       white-space: nowrap;
-      cursor: pointer;
+      background: var(--bg-espresso);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      transition: var(--transition);
     }
 
-    .cat-tab.active,
-    .cat-tab:hover {
-      color: var(--gold-bright);
-      border-bottom-color: var(--gold-bright);
+    .cat-pill:hover {
+      border-color: var(--gold-primary);
+      color: var(--text-main);
     }
 
-    main {
-      max-width: 980px;
-      margin: 14px auto 0;
-      padding: 0 14px;
+    .cat-pill.active {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
+      color: #18110a;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.28);
     }
 
-    .hero-card {
-      background: linear-gradient(145deg, #2b2016 0%, #19130d 100%);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
+    .featured-banner {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background:
+        linear-gradient(95deg, rgba(18, 14, 11, 0.94) 0%, rgba(29, 22, 17, 0.8) 55%, rgba(18, 14, 11, 0.45) 100%),
+        radial-gradient(circle at 82% 50%, rgba(212, 175, 55, 0.25), transparent 55%),
+        var(--bg-card);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-card), var(--shadow-gold);
+      padding: 18px;
       margin-bottom: 18px;
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 12px;
+      grid-template-columns: 1.25fr 0.9fr;
       align-items: center;
+      gap: 14px;
     }
 
-    @media (max-width: 600px) {
-      .hero-card {
+    @media (max-width: 640px) {
+      .featured-banner {
         grid-template-columns: 1fr;
       }
     }
 
-    .hero-card h2 {
-      font-size: 15px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-
-    .hero-card p {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.35;
-      margin-bottom: 10px;
-    }
-
-    .hero-ar-btn {
+    .featured-tag {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--gold);
-      background: rgba(214, 164, 73, 0.14);
-      color: var(--gold-bright);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .hero-table-preview {
-      height: 112px;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: #17110c;
-    }
-
-    .hero-table-preview svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .category-block {
-      margin-bottom: 22px;
-    }
-
-    .category-header {
-      font-size: 13px;
+      font-size: 0.7rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 8px;
     }
 
-    .cards-grid {
+    .featured-title {
+      font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .featured-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      max-width: 46ch;
+    }
+
+    .featured-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ar-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(24, 18, 13, 0.85);
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-bright);
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: var(--transition);
+    }
+
+    .btn-ar-outline:hover {
+      background: var(--gold-primary);
+      color: #16100a;
+      transform: translateY(-1px);
+    }
+
+    .btn-gold-solid {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
+      color: #16100a;
+      font-size: 0.8rem;
+      font-weight: 800;
+      transition: var(--transition);
+    }
+
+    .btn-gold-solid:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .featured-visual-stage {
+      height: 128px;
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at 50% 45%, rgba(243, 210, 122, 0.2), rgba(18, 14, 11, 0.7) 75%);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       CATEGORY SECTIONS & PRODUCT CARDS
+       ========================================================================== */
+    .category-section {
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+
+    .section-count {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .products-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
-    @media (min-width: 760px) {
-      .cards-grid {
+    @media (min-width: 768px) {
+      .products-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 16px;
       }
     }
 
     .product-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px;
+      background: linear-gradient(180deg, rgba(42, 31, 23, 0.92), rgba(29, 21, 16, 0.96));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition);
+      position: relative;
     }
 
-    .photo-box {
+    .product-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .product-card.unavailable {
+      opacity: 0.58;
+    }
+
+    .product-thumb-wrap {
       position: relative;
-      width: 100%;
-      height: 134px;
-      border-radius: 12px;
-      background: radial-gradient(circle at center, #3b2d20 0%, #1c140d 100%);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      overflow: hidden;
+      height: 128px;
+      border-radius: var(--radius-sm);
+      background: #140f0b;
+      border: 1px solid rgba(212, 175, 55, 0.16);
       display: grid;
       place-items: center;
+      overflow: hidden;
       cursor: pointer;
     }
 
-    .photo-box img,
-    .photo-box svg {
+    .product-photo-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform 0.35s ease;
     }
 
-    .p-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.25;
-      margin-top: 6px;
+    .product-card:hover .product-photo-img {
+      transform: scale(1.05);
     }
 
-    .p-price {
-      font-size: 13px;
+    .ar-corner-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      font-size: 0.65rem;
       font-weight: 800;
+      letter-spacing: 0.05em;
       color: var(--gold-bright);
-      margin-top: 2px;
+      background: rgba(18, 14, 11, 0.84);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
     }
 
-    .p-desc {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.3;
-      margin-top: 2px;
+    .soldout-pill {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(220, 38, 38, 0.85);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
     }
 
-    .p-actions {
+    .product-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+
+    .product-sub {
+      font-size: 0.73rem;
+      color: var(--gold-bright);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .product-desc {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.1em;
+    }
+
+    .product-price-row {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
       gap: 6px;
-      padding-top: 6px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      margin-top: 2px;
     }
 
-    .add-link {
-      background: none;
-      border: none;
-      color: var(--text);
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 2px 0;
-      text-align: left;
-    }
-
-    .add-link:hover {
-      color: var(--gold-bright);
-    }
-
-    .pill-3dar {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 5px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--gold);
-      background: rgba(214, 164, 73, 0.14);
-      color: var(--gold-bright);
-      font-size: 11px;
+    .product-price {
+      font-size: 0.92rem;
       font-weight: 800;
-      cursor: pointer;
+      color: var(--gold-bright);
+    }
+
+    .product-note-tag {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+    }
+
+    .product-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .btn-add-cart {
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
+      color: #17110a;
+      font-size: 0.74rem;
+      font-weight: 800;
+      transition: var(--transition);
       white-space: nowrap;
     }
 
-    .pill-3dar:hover {
-      background: var(--gold);
-      color: #140f0a;
+    .btn-add-cart:hover:not(:disabled) {
+      filter: brightness(1.08);
     }
 
-    .cart-bar {
+    .btn-add-cart:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-3d-mini {
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: rgba(18, 14, 11, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      color: var(--gold-bright);
+      font-size: 0.72rem;
+      font-weight: 800;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-3d-mini:hover {
+      background: rgba(212, 175, 55, 0.18);
+      border-color: var(--gold-bright);
+    }
+
+    /* ==========================================================================
+       FLOATING CART BAR & SLIDE-OVER DRAWER
+       ========================================================================== */
+    .floating-cart-bar {
       position: fixed;
       bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
-      width: calc(100% - 28px);
-      max-width: 520px;
-      background: linear-gradient(135deg, #2d2116, #19120c);
-      border: 1.5px solid var(--gold);
-      border-radius: 16px;
-      padding: 12px 16px;
-      display: none;
+      width: min(560px, calc(100% - 24px));
+      z-index: 35;
+      background: linear-gradient(135deg, rgba(46, 33, 22, 0.96), rgba(24, 17, 12, 0.98));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 10px 16px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75);
-      z-index: 35;
-      cursor: pointer;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), var(--shadow-gold);
+      backdrop-filter: blur(14px);
     }
 
-    .cart-bar.visible {
+    .floating-cart-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .floating-cart-count {
+      background: var(--gold-primary);
+      color: #16100a;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .floating-cart-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .floating-cart-total {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(5px);
+      z-index: 60;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
       display: flex;
     }
 
+    .drawer-panel {
+      width: min(430px, 100%);
+      height: 100%;
+      background: var(--bg-espresso);
+      border-left: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+    }
+
+    .drawer-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .cart-items-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .cart-item-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--gold-bright);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .order-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--gold-primary);
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    .summary-total {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+
+    /* ==========================================================================
+       REAL-LIFE AR / TABLE VIEW MODAL
+       ========================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
-      backdrop-filter: blur(8px);
-      z-index: 60;
+      background: rgba(8, 6, 4, 0.86);
+      backdrop-filter: blur(10px);
+      z-index: 80;
       display: none;
       align-items: center;
       justify-content: center;
@@ -405,90 +862,99 @@
       display: flex;
     }
 
-    .modal-box {
-      width: 100%;
-      max-width: 560px;
+    .ar-modal-card {
+      width: min(620px, 100%);
       max-height: 92vh;
       overflow-y: auto;
-      background: var(--surface);
-      border: 1.5px solid var(--gold);
-      border-radius: 20px;
+      background: linear-gradient(180deg, #241a13, #16100c);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
       padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), var(--shadow-gold);
     }
 
-    .modal-box.wide {
-      max-width: 860px;
-    }
-
-    .modal-top {
+    .ar-top-bar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
-    .modal-top h3 {
-      font-size: 16px;
+    .ar-mode-toggle {
+      display: inline-flex;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+    }
+
+    .ar-mode-btn {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
       font-weight: 800;
-      color: var(--gold-bright);
+      color: var(--text-secondary);
+      transition: var(--transition);
     }
 
-    .close-btn {
-      padding: 6px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+    .ar-mode-btn.active {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
+      color: #16100a;
     }
 
-    .ar-stage {
+    .stage-3d-viewport {
       position: relative;
-      width: 100%;
-      height: 350px;
-      border-radius: 18px;
+      height: 300px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(212, 175, 55, 0.35);
       overflow: hidden;
-      background: #0d0906;
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
       touch-action: none;
+      user-select: none;
+      cursor: grab;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(243, 210, 122, 0.16), transparent 60%),
+        linear-gradient(180deg, #1a130e, #0f0b08);
+      margin-bottom: 12px;
     }
 
-    .ar-stage video {
+    .stage-3d-viewport:active {
+      cursor: grabbing;
+    }
+
+    .stage-3d-viewport.ar-active {
+      background: #0d0907;
+    }
+
+    .ar-camera-video {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: none;
+      z-index: 1;
     }
 
-    .fallback-tabletop {
+    .ar-table-fallback-bg {
       position: absolute;
       inset: 0;
-      background:
-        radial-gradient(circle at 50% 62%, rgba(214, 164, 73, 0.14), transparent 55%),
-        linear-gradient(180deg, #1b140e 0%, #2b1f14 55%, #16100b 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 1;
+      filter: brightness(0.76) contrast(1.05);
     }
 
-    .table-plane-grid {
-      width: 270px;
-      height: 130px;
-      border-radius: 50%;
-      border: 1.5px dashed rgba(245, 201, 107, 0.7);
-      box-shadow: 0 0 28px rgba(214, 164, 73, 0.14);
-      transform: translateY(26px);
+    .stage-3d-viewport.ar-active .ar-camera-video.live {
+      display: block;
+    }
+
+    .stage-3d-viewport.ar-active .ar-table-fallback-bg.active {
+      opacity: 1;
     }
 
     .ar-hud-top {
@@ -496,1023 +962,2090 @@
       top: 10px;
       left: 10px;
       right: 10px;
-      z-index: 6;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      pointer-events: none;
+      z-index: 5;
       gap: 8px;
     }
 
-    .ar-pill-group {
-      display: flex;
-      background: rgba(15, 11, 8, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      padding: 3px;
-    }
-
-    .ar-hud-btn {
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-size: 11.5px;
+    .ar-hud-chip {
+      font-size: 0.7rem;
       font-weight: 700;
-      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 11, 8, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--gold-bright);
     }
 
-    .ar-hud-btn.active {
-      background: var(--gold);
-      color: #140f0a;
-    }
-
-    .ar-stage model-viewer {
-      position: relative;
-      z-index: 4;
-      width: 100%;
-      height: 100%;
-    }
-
-    .ar-placed-item {
-      position: relative;
-      z-index: 4;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: grab;
-      user-select: none;
-    }
-
-    .ar-item-card {
-      width: 192px;
-      height: 148px;
-      border-radius: 20px;
-      overflow: hidden;
-      border: 1.5px solid rgba(245, 201, 107, 0.85);
-      box-shadow: 0 22px 34px rgba(0, 0, 0, 0.75);
-      background: #221911;
-    }
-
-    .ar-item-card img,
-    .ar-item-card svg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .ar-ground-shadow {
-      width: 160px;
-      height: 24px;
-      margin-top: -6px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.78);
-      filter: blur(5px);
-    }
-
-    .ar-shutter-bar {
+    .ar-reticle {
       position: absolute;
-      bottom: 12px;
-      left: 0;
-      right: 0;
-      z-index: 6;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .shutter-circle {
-      width: 46px;
-      height: 46px;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 196px;
+      height: 44px;
+      border: 1.5px dashed rgba(243, 210, 122, 0.75);
       border-radius: 50%;
-      border: 3px solid #fff;
-      background: rgba(255, 255, 255, 0.22);
-      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      background: rgba(18, 14, 11, 0.58);
+      pointer-events: none;
+      z-index: 4;
     }
 
-    .btn-row {
+    .stage-3d-viewport.ar-active .ar-reticle {
       display: flex;
+    }
+
+    .object-3d-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      perspective: 1100px;
+      z-index: 3;
+    }
+
+    .object-3d-transform {
+      transform-style: preserve-3d;
+      transition: transform 0.05s linear;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.72));
+    }
+
+    .ar-subject-photo {
+      width: 176px;
+      height: 176px;
+      border-radius: 24px;
+      object-fit: cover;
+      border: 2px solid rgba(243, 210, 122, 0.65);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+    }
+
+    .ar-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .zoom-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
-    .btn-gold {
-      flex: 1;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: none;
-      background: var(--gold);
-      color: #140f0a;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-dark {
-      flex: 1;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+    /* ==========================================================================
+       ADMIN DASHBOARD VIEW
+       ========================================================================== */
+    .dashboard-container {
+      padding: 16px;
     }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 768px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
 
     .kpi-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
     }
 
-    .kpi-lbl {
-      font-size: 11px;
+    .kpi-label {
+      font-size: 0.73rem;
+      color: var(--text-muted);
       text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 4px;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
     }
 
-    .kpi-num {
-      font-size: 19px;
+    .kpi-value {
+      font-size: 1.25rem;
       font-weight: 800;
       color: var(--gold-bright);
     }
 
-    .dash-form {
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .dash-split {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 900px) {
+      .dash-split {
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+    }
+
+    .dash-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .dash-panel-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      background: var(--surface-2);
-      padding: 12px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
+      flex-wrap: wrap;
     }
 
-    .dash-form input,
-    .dash-form select {
-      padding: 8px 10px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 13px;
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
 
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    @media (max-width: 560px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
+    .admin-item-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-espresso);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
     }
 
-    th, td {
-      padding: 9px 10px;
-      text-align: left;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    .admin-item-info {
+      min-width: 180px;
+      flex: 1;
     }
 
-    th {
-      background: var(--surface-2);
-      color: var(--gold);
+    .admin-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.74rem;
       font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card-elevated);
+      color: var(--text-main);
     }
 
-    .sm-btn {
-      padding: 4px 8px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 11px;
-      cursor: pointer;
+    .btn-sm.gold {
+      background: var(--gold-primary);
+      color: #16100a;
+      border-color: transparent;
     }
 
-    .sm-btn.del {
-      border-color: rgba(224, 90, 90, 0.5);
+    .btn-sm.danger {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .status-badge-avail {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .status-badge-avail.ok {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--success);
+    }
+
+    .status-badge-avail.no {
+      background: rgba(248, 113, 113, 0.16);
       color: var(--danger);
     }
 
-    .cart-row {
+    .qr-box {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 13px;
+      text-align: center;
+      gap: 10px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-espresso);
+      border: 1px dashed var(--border-strong);
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: linear-gradient(135deg, #2d2116, #18110b);
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-bright);
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 700;
+      z-index: 95;
+      opacity: 0;
+      pointer-events: none;
+      transition: var(--transition);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container">
-      <div class="top-nav">
-        <div class="logo-circle" title="Café & Crêpes">☕</div>
-        <div class="nav-title">NOS SPÉCIALITÉS</div>
-        <div class="nav-actions">
-          <button class="icon-btn" id="searchToggleBtn" title="Rechercher">🔍</button>
-          <button class="icon-btn" id="cartOpenBtn" title="Panier">
-            🛒
-            <span class="cart-badge" id="cartBadge">0</span>
-          </button>
-          <button class="icon-btn" id="dashOpenBtn" title="Dashboard Gérant">⚙️</button>
+  <!-- Toast Banner -->
+  <div id="toast" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand-mark" onclick="switchView('menu')" title="Retour au menu">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f3d27a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <line x1="6" y1="2" x2="6" y2="4"/>
+            <line x1="10" y1="2" x2="10" y2="4"/>
+            <line x1="14" y1="2" x2="14" y2="4"/>
+          </svg>
         </div>
+        <div class="brand-title-wrap">
+          <span class="brand-title" id="headerShopName">CAFÉ &amp; SPÉCIALITÉS</span>
+          <span class="brand-sub">Menu Digital • Real-Life AR • Commande Table</span>
+        </div>
+      </button>
+
+      <div class="mode-switch" role="tablist" aria-label="Navigation principale">
+        <button id="tabMenu" class="mode-btn active" role="tab" aria-selected="true" onclick="switchView('menu')">
+          <span>Menu</span>
+        </button>
+        <button id="tabAdmin" class="mode-btn" role="tab" aria-selected="false" onclick="switchView('admin')">
+          <span>Dashboard Admin</span>
+        </button>
       </div>
 
-      <div class="search-wrap" id="searchWrap">
-        <input id="searchInput" type="search" placeholder="Rechercher un article..." />
-      </div>
-
-      <div class="cat-tabs" id="catTabs"></div>
+      <button class="icon-pill-btn" onclick="openCartDrawer()" aria-label="Ouvrir le panier">
+        <span>Panier</span>
+        <span id="headerCartBadge" class="cart-badge">0</span>
+      </button>
     </div>
   </header>
 
-  <main>
-    <section class="hero-card">
-      <div>
-        <h2>CAFÉ / CHAUD &amp; CRÊPES</h2>
-        <p>Aperçu en 3D / AR sur la table avant de commander.</p>
-        <button class="hero-ar-btn" id="heroArBtn">🧊 Voir en 3D / AR</button>
+  <!-- Main Shell -->
+  <div class="app-shell">
+    <!-- ======================================================================
+         DIGITAL MENU VIEW
+         ====================================================================== -->
+    <main id="menuView" class="menu-container">
+      <div class="hero-heading-row">
+        <h1 class="page-heading">NOS SPÉCIALITÉS</h1>
+        <span class="franco-pill">Ahla bik • Menu &amp; Real-Life AR</span>
       </div>
-      <div class="hero-table-preview">
-        <svg viewBox="0 0 240 120" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="tableGrad" cx="50%" cy="60%" r="65%">
-              <stop offset="0%" stop-color="#5c422c"/>
-              <stop offset="100%" stop-color="#23180f"/>
-            </radialGradient>
-          </defs>
-          <rect width="240" height="120" fill="#18120c"/>
-          <ellipse cx="120" cy="76" rx="96" ry="34" fill="url(#tableGrad)" stroke="#d6a449" stroke-width="1.2"/>
-          <ellipse cx="78" cy="74" rx="18" ry="7" fill="#f3efe8"/>
-          <ellipse cx="78" cy="72" rx="10" ry="4" fill="#7c4722"/>
-          <rect x="112" y="42" width="16" height="30" rx="3" fill="rgba(220,235,255,0.28)" stroke="#fff" stroke-width="1"/>
-          <rect x="114" y="54" width="12" height="16" rx="2" fill="#8b5228"/>
-          <ellipse cx="158" cy="76" rx="22" ry="8" fill="#f3efe8"/>
-          <path d="M142 74 Q158 58 174 74 Q158 80 142 74 Z" fill="#d3964d"/>
-        </svg>
+
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="Rechercher un café, crêpe, mojito, jus..."
+            oninput="handleSearchChange(this.value)"
+          />
+          <button id="clearSearchBtn" class="clear-search-btn hidden" onclick="clearSearch()" title="Effacer">✕</button>
+        </div>
+      </div>
+
+      <nav id="categoryBar" class="category-bar" aria-label="Catégories du menu"></nav>
+
+      <section class="featured-banner" aria-label="Aperçu Real-Life AR en vedette">
+        <div>
+          <span class="featured-tag">✦ Menu Digital Real-Life AR</span>
+          <h2 class="featured-title" id="featuredTitle">CAFÉ / CHAUD &amp; CRÊPES</h2>
+          <p class="featured-desc" id="featuredDesc">
+            Visualisez vos cafés, mojitos et crêpes en Real-Life AR sur votre table ou avec la caméra avant de commander.
+          </p>
+          <div class="featured-cta-row">
+            <button class="btn-ar-outline" onclick="openFeaturedAR()">
+              <span>◈ Voir en AR Real Life</span>
+            </button>
+            <button class="btn-gold-solid" onclick="addFeaturedToCart()">
+              <span>+ Ajouter Spécialité</span>
+            </button>
+          </div>
+        </div>
+        <div class="featured-visual-stage" id="featuredVisualStage" onclick="openFeaturedAR()" title="Cliquer pour ouvrir en Real-Life AR"></div>
+      </section>
+
+      <div id="menuSectionsContainer"></div>
+    </main>
+
+    <!-- ======================================================================
+         ADMIN DASHBOARD VIEW
+         ====================================================================== -->
+    <section id="adminView" class="dashboard-container hidden" aria-label="Dashboard Administrateur">
+      <div class="hero-heading-row" style="margin-bottom: 14px;">
+        <div>
+          <h1 class="page-heading">DASHBOARD ADMIN</h1>
+          <p style="font-size: 0.78rem; color: var(--text-muted);">
+            Gérer les articles, les prix (DT), la disponibilité, les commandes &amp; le QR Code table.
+          </p>
+        </div>
+        <button class="btn-sm danger" onclick="resetAllData()">Réinitialiser Données</button>
+      </div>
+
+      <div class="kpi-grid" id="adminKpiGrid"></div>
+
+      <div class="dash-split">
+        <div class="dash-panel">
+          <div class="dash-panel-title">
+            <span id="formHeading">Ajouter un Nouvel Article</span>
+            <button id="cancelEditBtn" class="btn-sm hidden" onclick="cancelEditItem()">Annuler</button>
+          </div>
+
+          <form id="itemForm" onsubmit="handleSaveItem(event)">
+            <input type="hidden" id="editItemId" />
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="itemNameInput">Nom de l'Article</label>
+                <input id="itemNameInput" class="form-input" type="text" required placeholder="Ex: Café Crème" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="itemCategorySelect">Catégorie</label>
+                <select id="itemCategorySelect" class="form-select">
+                  <option value="JUS">JUS</option>
+                  <option value="ICE COFFEE">ICE COFFEE</option>
+                  <option value="BOISSONS">BOISSONS</option>
+                  <option value="CRÊPES">CRÊPES</option>
+                  <option value="CAFÉ / CHAUD">CAFÉ / CHAUD</option>
+                  <option value="ARÔMES / MOJITO">ARÔMES / MOJITO</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="itemPriceInput">Prix (DT)</label>
+                <input id="itemPriceInput" class="form-input" type="number" min="0" step="100" required placeholder="3000" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="itemFrancoInput">Sous-titre / Note</label>
+                <input id="itemFrancoInput" class="form-input" type="text" placeholder="Ex: Espresso & mousse" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="itemDescInput">Description</label>
+              <input id="itemDescInput" class="form-input" type="text" placeholder="Courte description du produit..." />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="itemVisualTypeSelect">Style Visuel</label>
+                <select id="itemVisualTypeSelect" class="form-select">
+                  <option value="coffee">Café / Chaud</option>
+                  <option value="ice_coffee">Ice Coffee</option>
+                  <option value="juice">Jus / Mojito / Boisson</option>
+                  <option value="crepe">Crêpe / Douceur</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="itemAvailableSelect">Disponibilité</label>
+                <select id="itemAvailableSelect" class="form-select">
+                  <option value="true">Disponible</option>
+                  <option value="false">Indisponible</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="itemPhotoUrlInput">Lien Photo (URL)</label>
+                <input id="itemPhotoUrlInput" class="form-input" type="url" placeholder="https://..." />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="itemPhotoFileInput">Importer Photo</label>
+                <input id="itemPhotoFileInput" class="form-input" type="file" accept="image/*" style="padding: 6px;" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-gold-solid" style="width: 100%; justify-content: center; padding: 10px;">
+              <span id="saveItemBtnText">Enregistrer dans le Menu</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="dash-panel">
+          <div class="dash-panel-title">
+            <span>QR Code Table &amp; Paramètres</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="shopTitleInput">Nom du Café / Restaurant</label>
+            <input id="shopTitleInput" class="form-input" type="text" oninput="handleShopSettingsChange()" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="tableNumberInput">Numéro de Table par Défaut</label>
+            <input id="tableNumberInput" class="form-input" type="text" oninput="handleShopSettingsChange()" />
+          </div>
+
+          <div class="qr-box">
+            <canvas id="qrCanvas" width="144" height="144" style="border-radius: 10px; background: #fff;"></canvas>
+            <div style="font-size: 0.78rem; color: var(--text-secondary);">
+              Scannez pour ouvrir le <strong>Menu Digital AR</strong> sur mobile.
+            </div>
+            <button class="btn-ar-outline" onclick="copyMenuLink()">Copier Lien Menu</button>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <div class="form-label" style="margin-bottom: 6px;">Articles les plus demandés</div>
+            <div id="popularItemsList" style="font-size: 0.8rem; color: var(--text-secondary);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-panel" style="margin-bottom: 18px;">
+        <div class="dash-panel-title">
+          <span>Catalogue Complet (<span id="adminTotalCount">0</span> articles)</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input
+              id="adminFilterInput"
+              class="form-input"
+              type="search"
+              placeholder="Filtrer un article..."
+              style="width: 190px; padding: 6px 10px; font-size: 0.78rem;"
+              oninput="renderAdminItemsList()"
+            />
+            <select
+              id="adminCategoryFilter"
+              class="form-select"
+              style="width: auto; padding: 6px 10px; font-size: 0.78rem;"
+              onchange="renderAdminItemsList()"
+            >
+              <option value="ALL">Toutes catégories</option>
+              <option value="JUS">JUS</option>
+              <option value="ICE COFFEE">ICE COFFEE</option>
+              <option value="BOISSONS">BOISSONS</option>
+              <option value="CRÊPES">CRÊPES</option>
+              <option value="CAFÉ / CHAUD">CAFÉ / CHAUD</option>
+              <option value="ARÔMES / MOJITO">ARÔMES / MOJITO</option>
+            </select>
+          </div>
+        </div>
+        <div id="adminItemsList"></div>
+      </div>
+
+      <div class="dash-panel">
+        <div class="dash-panel-title">
+          <span>Commandes Récentes</span>
+        </div>
+        <div id="recentOrdersList" style="font-size: 0.82rem; color: var(--text-secondary);"></div>
       </div>
     </section>
-
-    <div id="menuSections"></div>
-  </main>
-
-  <div class="cart-bar" id="floatingCart">
-    <div>
-      <div style="font-size: 11px; color: var(--muted);">Panier actif</div>
-      <div style="font-size: 14px; font-weight: 800; color: var(--gold-bright);" id="floatingCartText">0 article</div>
-    </div>
-    <span style="font-size: 13px; font-weight: 800; color: var(--gold);">Voir →</span>
   </div>
 
-  <div class="modal-backdrop" id="arModal">
-    <div class="modal-box">
-      <div class="modal-top">
-        <div>
-          <h3 id="arTitle">Article</h3>
-          <div style="font-size: 12px; color: var(--gold);" id="arPrice"></div>
-        </div>
-        <button class="close-btn" id="closeArBtn">✕ Fermer</button>
+  <!-- Floating Bottom Cart Bar -->
+  <div id="floatingCartBar" class="floating-cart-bar" onclick="openCartDrawer()">
+    <div class="floating-cart-info">
+      <span id="floatingCartCount" class="floating-cart-count">0</span>
+      <span class="floating-cart-label">Voir ma commande</span>
+    </div>
+    <span id="floatingCartTotal" class="floating-cart-total">0 DT</span>
+  </div>
+
+  <!-- ======================================================================
+       SLIDE-OVER CART DRAWER
+       ====================================================================== -->
+  <div id="cartDrawerBackdrop" class="drawer-backdrop" onclick="handleBackdropClose(event, 'cartDrawerBackdrop')">
+    <aside class="drawer-panel" aria-label="Panier et commande">
+      <div class="drawer-header">
+        <h2 class="drawer-title">Ma Commande (Panier)</h2>
+        <button class="close-btn" onclick="closeCartDrawer()" aria-label="Fermer le panier">✕</button>
       </div>
 
-      <div class="ar-stage" id="arStage">
-        <video id="arCamVideo" autoplay playsinline muted></video>
-        <div class="fallback-tabletop" id="arFallbackBg">
-          <div class="table-plane-grid"></div>
+      <div id="cartItemsList" class="cart-items-list"></div>
+
+      <div class="order-box">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="orderTableInput">N° Table</label>
+            <input id="orderTableInput" class="form-input" type="text" placeholder="Ex: Table 04" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="orderNoteInput">Remarque</label>
+            <input id="orderNoteInput" class="form-input" type="text" placeholder="Sans sucre, extra Nutella..." />
+          </div>
         </div>
+
+        <div class="summary-line">
+          <span>Articles</span>
+          <span id="drawerItemCount">0</span>
+        </div>
+        <div class="summary-line summary-total">
+          <span>Total à payer</span>
+          <span id="drawerTotalPrice">0 DT</span>
+        </div>
+
+        <button class="btn-gold-solid" style="width: 100%; justify-content: center; padding: 11px;" onclick="submitTableOrder()">
+          Confirmer la Commande Table
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ======================================================================
+       REAL-LIFE AR / TABLE VIEW MODAL
+       ====================================================================== -->
+  <div id="arModalBackdrop" class="modal-backdrop" onclick="handleBackdropClose(event, 'arModalBackdrop')">
+    <div class="ar-modal-card" role="dialog" aria-modal="true" aria-labelledby="arModalTitle">
+      <div class="ar-top-bar">
+        <div>
+          <div id="arModalCategory" style="font-size: 0.7rem; font-weight: 800; color: var(--gold-primary); text-transform: uppercase;"></div>
+          <h2 id="arModalTitle" style="font-size: 1.1rem; font-weight: 800;">Aperçu Real-Life AR</h2>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div class="ar-mode-toggle" role="group" aria-label="Mode AR ou Table">
+            <button id="btnModeAR" class="ar-mode-btn active" onclick="setViewerMode('AR')">AR Real Life</button>
+            <button id="btnMode3D" class="ar-mode-btn" onclick="setViewerMode('3D')">360° Table</button>
+          </div>
+          <button class="close-btn" onclick="closeArModal()" aria-label="Fermer l'aperçu">✕</button>
+        </div>
+      </div>
+
+      <div
+        id="stage3dViewport"
+        class="stage-3d-viewport ar-active"
+        onpointerdown="startDrag3D(event)"
+        onpointermove="moveDrag3D(event)"
+        onpointerup="endDrag3D()"
+        onpointercancel="endDrag3D()"
+      >
+        <video id="arCameraVideo" class="ar-camera-video" autoplay playsinline muted></video>
+        <img id="arTableFallbackBg" class="ar-table-fallback-bg active" alt="Surface de table café" />
 
         <div class="ar-hud-top">
-          <div class="ar-pill-group">
-            <button class="ar-hud-btn active" id="hudArTab">AR</button>
-            <button class="ar-hud-btn" id="hudObjTab">Object</button>
-          </div>
-          <button class="close-btn" id="arSnapBtn" style="padding: 5px 10px;">📸 Photo</button>
+          <span id="arStatusBadge" class="ar-hud-chip">⌖ AR Real Life • Glisser pour placer sur la table</span>
+          <span id="arAngleReadout" class="ar-hud-chip">0°</span>
         </div>
 
-        <div id="arStageContent" style="width:100%;height:100%;display:grid;place-items:center;"></div>
-
-        <div class="ar-shutter-bar">
-          <button class="shutter-circle" id="shutterBtn" title="Capturer"></button>
+        <div class="object-3d-wrapper">
+          <div id="object3dTransform" class="object-3d-transform"></div>
         </div>
+
+        <div class="ar-reticle">⌖ Posé sur la table (Real Life AR)</div>
       </div>
 
-      <p id="arStatusNote" style="font-size: 12px; color: var(--muted); text-align: center;">
-        Caméra AR active — glissez l'article pour le placer sur la table devant vous.
-      </p>
-
-      <div class="btn-row">
-        <button class="btn-dark" id="arCamToggleBtn">Relancer caméra</button>
-        <button class="btn-gold" id="arAddCartBtn">+ Ajouter au panier</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="cartModal">
-    <div class="modal-box">
-      <div class="modal-top">
-        <h3>Votre Panier</h3>
-        <button class="close-btn" id="closeCartBtn">Fermer</button>
-      </div>
-      <div id="cartList"></div>
-      <div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 15px; padding-top: 6px;">
-        <span>Total</span>
-        <span style="color: var(--gold-bright);" id="cartTotal">0 DT</span>
-      </div>
-      <div class="btn-row">
-        <button class="btn-dark" id="clearCartBtn">Vider</button>
-        <button class="btn-gold" id="orderBtn">Commander</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="dashModal">
-    <div class="modal-box wide">
-      <div class="modal-top">
-        <h3>Dashboard Gérant — Menu, Prix, AR &amp; Commandes</h3>
-        <button class="close-btn" id="closeDashBtn">Fermer</button>
-      </div>
-
-      <div class="kpi-grid" id="kpiGrid"></div>
-
-      <div>
-        <div style="font-size: 12px; font-weight: 800; color: var(--gold); margin-bottom: 6px; text-transform: uppercase;">
-          Ajouter un article
+      <div class="ar-controls-bar">
+        <div class="zoom-group">
+          <button class="btn-sm" onclick="adjustZoom(-0.15)" title="Réduire">－</button>
+          <span id="zoomReadout" style="font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); min-width: 44px; text-align: center;">100%</span>
+          <button class="btn-sm" onclick="adjustZoom(0.15)" title="Agrandir">＋</button>
+          <button class="btn-sm" onclick="reset3DTransform()">Recentrer</button>
+          <button id="arCameraBtn" class="btn-sm gold" onclick="toggleLiveCamera()">Activer Caméra</button>
         </div>
-        <form class="dash-form" id="addForm">
-          <select id="fCat" required>
-            <option value="Jus">Jus</option>
-            <option value="Ice Coffee">Ice Coffee</option>
-            <option value="Thé">Thé</option>
-            <option value="Café / Chaud">Café / Chaud</option>
-            <option value="Mojito">Mojito</option>
-            <option value="Boisson">Boisson</option>
-            <option value="Crêpe">Crêpe</option>
-            <option value="Arôme">Arôme</option>
-          </select>
-          <input id="fName" type="text" placeholder="Nom de l'article" required />
-          <input id="fPrice" type="text" placeholder="Prix (ex: 5000)" required />
-          <input id="fDesc" type="text" placeholder="Description courte" />
-          <input id="fImg" type="text" placeholder="URL Photo (optionnel)" />
-          <input id="fGlb" type="text" placeholder="URL .glb (optionnel)" />
-          <button type="submit" class="btn-gold">+ Ajouter</button>
-        </form>
-      </div>
 
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-        <span style="font-size: 12px; color: var(--muted);">
-          Sauvegarde automatique dans le navigateur.
-        </span>
-        <div style="display: flex; gap: 8px;">
-          <button class="sm-btn" id="exportBtn">Exporter JSON</button>
-          <button class="sm-btn del" id="resetBtn">Réinitialiser</button>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span id="arModalPrice" style="font-size: 1rem; font-weight: 800; color: var(--gold-bright);"></span>
+          <button class="btn-gold-solid" onclick="addCurrentArItemToCart()">
+            + Ajouter au panier
+          </button>
         </div>
       </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Catégorie</th>
-              <th>Article</th>
-              <th>Prix</th>
-              <th>Visuel / 3D</th>
-              <th>Vues AR</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="dashBody"></tbody>
-        </table>
-      </div>
+      <p id="arModalDesc" style="font-size: 0.8rem; color: var(--text-secondary);"></p>
     </div>
   </div>
 
   <script>
-    const MENU_VER = "v6_ready";
+    /* ========================================================================
+       1. STORAGE KEYS, CATEGORIES & INITIAL NOTEBOOK CATALOG (IN DT)
+       ======================================================================== */
+    const STORAGE_KEYS = {
+      ITEMS: "cafe_digital_menu_items_v2",
+      CART: "cafe_digital_menu_cart_v2",
+      ORDERS: "cafe_digital_menu_orders_v2",
+      SETTINGS: "cafe_digital_menu_settings_v2"
+    };
 
-    const DEFAULT_ITEMS = [
-      { id: "jus-1", category: "Jus", visual: "juice_yellow", name: "Jus Citron", price: "3400", desc: "Citron frais pressé", image: "", glb: "", iosSrc: "", arViews: 14 },
-      { id: "jus-2", category: "Jus", visual: "juice_yellow", name: "Jus Orange", price: "3400", desc: "Orange fraîche pressée", image: "", glb: "", iosSrc: "", arViews: 18 },
-      { id: "jus-3", category: "Jus", visual: "juice_red", name: "Jus Fraise", price: "5000", desc: "Fraise onctueuse", image: "", glb: "", iosSrc: "", arViews: 26 },
-      { id: "jus-4", category: "Jus", visual: "juice_red", name: "Kiwi Banane", price: "7000", desc: "Kiwi & banane frais", image: "", glb: "", iosSrc: "", arViews: 19 },
-      { id: "jus-5", category: "Jus", visual: "ice_coffee", name: "Lait de Poule", price: "7000", desc: "Recette maison", image: "", glb: "", iosSrc: "", arViews: 12 },
-
-      { id: "ice-1", category: "Ice Coffee", visual: "ice_coffee", name: "Ice Coffee American", price: "4000", desc: "Espresso glacé allongé", image: "", glb: "", iosSrc: "", arViews: 21 },
-      { id: "ice-2", category: "Ice Coffee", visual: "ice_coffee", name: "Ice Coffee Macchiato", price: "5000", desc: "Lait froid & espresso", image: "", glb: "", iosSrc: "", arViews: 24 },
-      { id: "ice-3", category: "Ice Coffee", visual: "ice_caramel", name: "Ice Coffee Macchiato Caramel", price: "6000", desc: "Glaçons, lait, café & caramel", image: "", glb: "", iosSrc: "", arViews: 37 },
-
-      { id: "the-1", category: "Thé", visual: "hot_cup", name: "Thé", price: "2900", desc: "Thé traditionnel", image: "", glb: "", iosSrc: "", arViews: 15 },
-      { id: "the-2", category: "Thé", visual: "hot_cup", name: "Café Express", price: "2500", desc: "Exp : 2500", image: "", glb: "", iosSrc: "", arViews: 16 },
-      { id: "the-3", category: "Thé", visual: "hot_cup", name: "Thé Amande", price: "3900", desc: "Thé aux amandes", image: "", glb: "", iosSrc: "", arViews: 22 },
-      { id: "the-4", category: "Thé", visual: "hot_cup", name: "Café Américain", price: "3000", desc: "Café filtre allongé", image: "", glb: "", iosSrc: "", arViews: 11 },
-      { id: "the-5", category: "Thé", visual: "hot_cup", name: "Thé Baglaoua", price: "6000", desc: "Thé gourmand", image: "", glb: "", iosSrc: "", arViews: 29 },
-
-      { id: "caf-1", category: "Café / Chaud", visual: "hot_cup", name: "Café Crème", price: "3000", desc: "Espresso & mousse de lait", image: "", glb: "", iosSrc: "", arViews: 44 },
-      { id: "caf-2", category: "Café / Chaud", visual: "cappuccino", name: "Cappuccino", price: "2700", desc: "2700 DT / 3000 DT", image: "", glb: "", iosSrc: "", arViews: 41 },
-      { id: "caf-3", category: "Café / Chaud", visual: "hot_cup", name: "Café Spécial", price: "3500", desc: "Spécialité maison", image: "", glb: "", iosSrc: "", arViews: 19 },
-      { id: "caf-4", category: "Café / Chaud", visual: "hot_cup", name: "Nescafé", price: "2900", desc: "Nescafé chaud", image: "", glb: "", iosSrc: "", arViews: 9 },
-      { id: "caf-5", category: "Café / Chaud", visual: "hot_cup", name: "Chocolat Chaud", price: "5000", desc: "Chocolat chaud onctueux", image: "", glb: "", iosSrc: "", arViews: 33 },
-
-      { id: "moj-1", category: "Mojito", visual: "mojito", name: "Mojito Virgin", price: "4000", desc: "Citron vert & menthe", image: "", glb: "", iosSrc: "", arViews: 31 },
-      { id: "moj-2", category: "Mojito", visual: "juice_red", name: "Mojito Strawberry", price: "5000", desc: "Mojito fraise", image: "", glb: "", iosSrc: "", arViews: 35 },
-      { id: "moj-3", category: "Mojito", visual: "mojito", name: "Mojito Blueberry", price: "5000", desc: "Mojito myrtille", image: "", glb: "", iosSrc: "", arViews: 27 },
-      { id: "moj-4", category: "Mojito", visual: "juice_yellow", name: "Mojito Piña Colada", price: "7000", desc: "Ananas & coco", image: "", glb: "", iosSrc: "", arViews: 25 },
-      { id: "moj-5", category: "Mojito", visual: "juice_red", name: "Mojito Fruits des Bois", price: "À vérifier", desc: "À confirmer [À vérifier]", image: "", glb: "", iosSrc: "", arViews: 8 },
-
-      { id: "boi-1", category: "Boisson", visual: "juice_yellow", name: "Eau 1L", price: "2000", desc: "Eau minérale 1L", image: "", glb: "", iosSrc: "", arViews: 6 },
-      { id: "boi-2", category: "Boisson", visual: "ice_coffee", name: "Canette", price: "3000", desc: "Boisson fraîche", image: "", glb: "", iosSrc: "", arViews: 10 },
-
-      { id: "crp-1", category: "Crêpe", visual: "crepe", name: "Crêpe Fromage", price: "5000", desc: "Fromage fondant", image: "", glb: "", iosSrc: "", arViews: 32 },
-      { id: "crp-2", category: "Crêpe", visual: "crepe", name: "Crêpe Thon Fromage", price: "7000", desc: "Thon & fromage", image: "", glb: "", iosSrc: "", arViews: 48 },
-      { id: "crp-3", category: "Crêpe", visual: "crepe", name: "Crêpe Salée", price: "5000", desc: "Crêpe salée", image: "", glb: "", iosSrc: "", arViews: 17 },
-      { id: "crp-4", category: "Crêpe", visual: "crepe", name: "Crêpe Salée Fruits de Mer", price: "8000", desc: "Fruits de mer", image: "", glb: "", iosSrc: "", arViews: 28 },
-      { id: "crp-5", category: "Crêpe", visual: "crepe", name: "Crêpe Nutella", price: "8000", desc: "Nutella généreux", image: "", glb: "", iosSrc: "", arViews: 56 },
-      { id: "crp-6", category: "Crêpe", visual: "crepe", name: "Crêpe Nutella Fruits Secs", price: "À vérifier", desc: "Fruits secs [À vérifier]", image: "", glb: "", iosSrc: "", arViews: 20 },
-      { id: "crp-7", category: "Crêpe", visual: "crepe", name: "Crêpe Pistache", price: "À vérifier", desc: "Pistache [À vérifier]", image: "", glb: "", iosSrc: "", arViews: 23 },
-
-      { id: "aro-1", category: "Arôme", visual: "ice_caramel", name: "Arôme Vanille", price: "5000", desc: "Vanille", image: "", glb: "", iosSrc: "", arViews: 7 },
-      { id: "aro-2", category: "Arôme", visual: "ice_caramel", name: "Arôme Noisette", price: "5000", desc: "Noisette", image: "", glb: "", iosSrc: "", arViews: 9 },
-      { id: "aro-3", category: "Arôme", visual: "ice_caramel", name: "Arôme Caramel", price: "5000", desc: "Caramel", image: "", glb: "", iosSrc: "", arViews: 11 },
-      { id: "aro-4", category: "Arôme", visual: "hot_cup", name: "Bol Concentré", price: "1000", desc: "Boit concentré [À vérifier]", image: "", glb: "", iosSrc: "", arViews: 5 },
-      { id: "aro-5", category: "Arôme", visual: "mojito", name: "Dose Menthe", price: "1000", desc: "Menthe [À vérifier]", image: "", glb: "", iosSrc: "", arViews: 6 }
+    const CATEGORIES = [
+      "TOUT",
+      "JUS",
+      "ICE COFFEE",
+      "BOISSONS",
+      "CRÊPES",
+      "CAFÉ / CHAUD",
+      "ARÔMES / MOJITO"
     ];
 
-    function renderArt(item) {
-      if (item.image) {
-        return `<img src="${item.image}" alt="${item.name}" />`;
+    const DEFAULT_SETTINGS = {
+      shopName: "CAFÉ & SPÉCIALITÉS",
+      defaultTable: "Table 04"
+    };
+
+    const INITIAL_MENU_ITEMS = [
+      // JUS
+      {
+        id: "jus-citron",
+        category: "JUS",
+        name: "Jus Citron",
+        francoLabel: "Citron frais pressé",
+        desc: "Jus de citron frais préparé à la commande.",
+        price: 3700,
+        visualType: "juice",
+        available: true,
+        popularScore: 14
+      },
+      {
+        id: "jus-orange",
+        category: "JUS",
+        name: "Jus Orange",
+        francoLabel: "Orange fraîche • Naturel",
+        desc: "Jus d'orange frais pressé et servi bien frais.",
+        price: 3700,
+        visualType: "juice",
+        available: true,
+        popularScore: 18
+      },
+      {
+        id: "jus-fraise",
+        category: "JUS",
+        name: "Jus Fraise",
+        francoLabel: "Fraise douce & onctueuse",
+        desc: "Jus de fraise frais riche et parfumé.",
+        price: 5000,
+        visualType: "juice",
+        available: true,
+        popularScore: 22
+      },
+      {
+        id: "jus-kiwi-banane",
+        category: "JUS",
+        name: "Kiwi Banane",
+        francoLabel: "Duo kiwi & banane",
+        desc: "Alliance fraîche de kiwi et de banane.",
+        price: 7000,
+        visualType: "juice",
+        available: true,
+        popularScore: 11
+      },
+      {
+        id: "jus-lait-de-poule",
+        category: "JUS",
+        name: "Lait de Poule",
+        francoLabel: "Spécialité de la carte",
+        desc: "Boisson crémeuse traditionnelle de la maison.",
+        price: 7000,
+        visualType: "juice",
+        available: true,
+        popularScore: 9
+      },
+
+      // ICE COFFEE
+      {
+        id: "ice-american",
+        category: "ICE COFFEE",
+        name: "Ice Coffee American",
+        francoLabel: "Café glacé léger",
+        desc: "Café américain glacé sur glaçons.",
+        price: 4000,
+        priceNote: "Carnet: 400",
+        visualType: "ice_coffee",
+        available: true,
+        popularScore: 13
+      },
+      {
+        id: "ice-macchiato",
+        category: "ICE COFFEE",
+        name: "Ice Coffee Macchiato",
+        francoLabel: "Espresso & lait glacé",
+        desc: "Espresso servi sur lait froid et glaçons.",
+        price: 5000,
+        visualType: "ice_coffee",
+        available: true,
+        popularScore: 17
+      },
+      {
+        id: "ice-macchiato-caramel",
+        category: "ICE COFFEE",
+        name: "Ice Coffee Macchiato Caramel",
+        francoLabel: "Nappé au caramel",
+        desc: "Ice coffee macchiato relevé d'un filet de caramel.",
+        price: 6000,
+        visualType: "ice_coffee",
+        available: true,
+        popularScore: 27
+      },
+
+      // BOISSONS
+      {
+        id: "boisson-eau-1l",
+        category: "BOISSONS",
+        name: "Eau 1L",
+        francoLabel: "Bouteille 1 litre",
+        desc: "Eau minérale fraîche format 1L.",
+        price: 2000,
+        visualType: "juice",
+        available: true,
+        popularScore: 20
+      },
+      {
+        id: "boisson-canette",
+        category: "BOISSONS",
+        name: "Canette",
+        francoLabel: "Boisson fraîche • 33cl",
+        desc: "Canette fraîche servie avec verre.",
+        price: 2500,
+        visualType: "juice",
+        available: true,
+        popularScore: 16
+      },
+
+      // CRÊPES
+      {
+        id: "crepe-fromage",
+        category: "CRÊPES",
+        name: "Crêpe Fromage",
+        francoLabel: "Fromage fondant",
+        desc: "Crêpe chaude garnie au fromage fondant.",
+        price: 5000,
+        visualType: "crepe",
+        available: true,
+        popularScore: 15
+      },
+      {
+        id: "crepe-thon-fromage",
+        category: "CRÊPES",
+        name: "Crêpe Thon Fromage",
+        francoLabel: "Thon & fromage fondant",
+        desc: "Crêpe salée au thon et fromage fondant.",
+        price: 7000,
+        visualType: "crepe",
+        available: true,
+        popularScore: 24
+      },
+      {
+        id: "crepe-sale",
+        category: "CRÊPES",
+        name: "Crêpe Salé",
+        francoLabel: "Crêpe salée maison",
+        desc: "Crêpe salée préparée à la commande.",
+        price: 5000,
+        visualType: "crepe",
+        available: true,
+        popularScore: 10
+      },
+      {
+        id: "crepe-sale-fruitser",
+        category: "CRÊPES",
+        name: "Crêpe Salé Fruitser",
+        francoLabel: "Spéciale salé Fruitser",
+        desc: "Crêpe salée garnie façon Fruitser.",
+        price: 8000,
+        visualType: "crepe",
+        available: true,
+        popularScore: 12
+      },
+      {
+        id: "crepe-nutella",
+        category: "CRÊPES",
+        name: "Crêpe Nutella",
+        francoLabel: "Nutella fondant",
+        desc: "Crêpe chaude généreusement nappée de Nutella.",
+        price: 8000,
+        visualType: "crepe",
+        available: true,
+        popularScore: 31
+      },
+      {
+        id: "crepe-nutella-fruit-sec",
+        category: "CRÊPES",
+        name: "Crêpe Nutella Fruit Sec",
+        francoLabel: "Noix de coco / Amande / Noisette / Caramel",
+        desc: "Crêpe Nutella avec fruits secs au choix : Noix de coco, Amande, Noisette ou Caramel.",
+        price: 10000,
+        visualType: "crepe",
+        available: true,
+        popularScore: 26
+      },
+      {
+        id: "crepe-boit-contient",
+        category: "CRÊPES",
+        name: "Boit Contient",
+        francoLabel: "Supplément boîte / contenu",
+        desc: "Option boîte ou contenu supplémentaire.",
+        price: 1000,
+        visualType: "crepe",
+        available: true,
+        popularScore: 7
+      },
+      {
+        id: "crepe-dose-menthe",
+        category: "CRÊPES",
+        name: "Dose Menthe",
+        francoLabel: "Supplément menthe",
+        desc: "Dose de menthe fraîche en supplément.",
+        price: 1000,
+        visualType: "crepe",
+        available: true,
+        popularScore: 8
+      },
+
+      // CAFÉ / CHAUD
+      {
+        id: "cafe-creme",
+        category: "CAFÉ / CHAUD",
+        name: "Café Crème",
+        francoLabel: "Espresso & crème de lait",
+        desc: "Espresso corsé et crème onctueuse.",
+        price: 3000,
+        visualType: "coffee",
+        available: true,
+        popularScore: 34
+      },
+      {
+        id: "cafe-capuccin",
+        category: "CAFÉ / CHAUD",
+        name: "Capuccin",
+        francoLabel: "Format carnet",
+        desc: "Capuccin léger et crémeux.",
+        price: 2700,
+        visualType: "coffee",
+        available: true,
+        popularScore: 14
+      },
+      {
+        id: "cafe-special",
+        category: "CAFÉ / CHAUD",
+        name: "Spécial",
+        francoLabel: "Recette spéciale maison",
+        desc: "Boisson chaude spéciale préparée par le bar.",
+        price: 3500,
+        visualType: "coffee",
+        available: true,
+        popularScore: 19
+      },
+      {
+        id: "cafe-nescafe",
+        category: "CAFÉ / CHAUD",
+        name: "Nescafé",
+        francoLabel: "Chaud & rapide",
+        desc: "Nescafé chaud préparé selon votre goût.",
+        price: 2500,
+        visualType: "coffee",
+        available: true,
+        popularScore: 12
+      },
+      {
+        id: "cafe-cappuccino",
+        category: "CAFÉ / CHAUD",
+        name: "Cappuccino",
+        francoLabel: "Mousse veloutée",
+        desc: "Espresso et mousse de lait chaud.",
+        price: 3000,
+        visualType: "coffee",
+        available: true,
+        popularScore: 21
+      },
+      {
+        id: "cafe-chocolat-chaud",
+        category: "CAFÉ / CHAUD",
+        name: "Chocolat Chaud",
+        francoLabel: "Chocolat chaud onctueux",
+        desc: "Chocolat chaud riche et velouté.",
+        price: 5000,
+        visualType: "coffee",
+        available: true,
+        popularScore: 18
+      },
+      {
+        id: "cafe-the",
+        category: "CAFÉ / CHAUD",
+        name: "Thé",
+        francoLabel: "Thé chaud infusé",
+        desc: "Thé chaud servi à la minute.",
+        price: 2500,
+        visualType: "coffee",
+        available: true,
+        popularScore: 15
+      },
+      {
+        id: "cafe-the-amande",
+        category: "CAFÉ / CHAUD",
+        name: "Thé Amande",
+        francoLabel: "Parfumé aux amandes",
+        desc: "Thé chaud relevé aux amandes concassées.",
+        price: 3500,
+        visualType: "coffee",
+        available: true,
+        popularScore: 17
+      },
+      {
+        id: "cafe-baglewa",
+        category: "CAFÉ / CHAUD",
+        name: "Baglewa",
+        francoLabel: "Miel & fruits secs",
+        desc: "Douceur feuilletée croustillante au miel et fruits secs.",
+        price: 6000,
+        visualType: "crepe",
+        available: true,
+        popularScore: 13
+      },
+      {
+        id: "cafe-exp",
+        category: "CAFÉ / CHAUD",
+        name: "Exp",
+        francoLabel: "Espresso court",
+        desc: "Espresso serré et aromatique.",
+        price: 2500,
+        visualType: "coffee",
+        available: true,
+        popularScore: 16
+      },
+      {
+        id: "cafe-american",
+        category: "CAFÉ / CHAUD",
+        name: "American",
+        francoLabel: "Café allongé chaud",
+        desc: "Espresso allongé à l'eau chaude.",
+        price: 3000,
+        visualType: "coffee",
+        available: true,
+        popularScore: 11
+      },
+
+      // ARÔMES / MOJITO
+      {
+        id: "mojito-virgin",
+        category: "ARÔMES / MOJITO",
+        name: "Mojito Virgin",
+        francoLabel: "Citron vert & menthe",
+        desc: "Mojito frais sans alcool à la menthe et citron vert.",
+        price: 4000,
+        visualType: "juice",
+        available: true,
+        popularScore: 25
+      },
+      {
+        id: "mojito-strawberry",
+        category: "ARÔMES / MOJITO",
+        name: "Mojito Strawberry",
+        francoLabel: "Fraise & menthe fraîche",
+        desc: "Mojito rafraîchissant à la fraise et menthe.",
+        price: 5000,
+        visualType: "juice",
+        available: true,
+        popularScore: 23
+      },
+      {
+        id: "mojito-blue-berry",
+        category: "ARÔMES / MOJITO",
+        name: "Mojito Blue Berry",
+        francoLabel: "Myrtille fraîche",
+        desc: "Mojito pétillant saveur myrtille.",
+        price: 5000,
+        visualType: "juice",
+        available: true,
+        popularScore: 19
+      },
+      {
+        id: "mojito-pina-colada",
+        category: "ARÔMES / MOJITO",
+        name: "Mojito Pina Colada",
+        francoLabel: "Ananas & coco",
+        desc: "Mojito aux notes tropicales de Pina Colada.",
+        price: 7000,
+        visualType: "juice",
+        available: true,
+        popularScore: 16
+      },
+      {
+        id: "arome-pina-colada-vanille",
+        category: "ARÔMES / MOJITO",
+        name: "Arôme Pina Colada / Vanille",
+        francoLabel: "Pina Colada ou Vanille",
+        desc: "Arôme au choix : Pina Colada ou Vanille.",
+        price: 5000,
+        visualType: "coffee",
+        available: true,
+        popularScore: 10
+      },
+      {
+        id: "arome-noisette",
+        category: "ARÔMES / MOJITO",
+        name: "Arôme Noisette",
+        francoLabel: "Saveur noisette",
+        desc: "Arôme noisette gourmand.",
+        price: 5000,
+        visualType: "coffee",
+        available: true,
+        popularScore: 12
+      },
+      {
+        id: "arome-caramel",
+        category: "ARÔMES / MOJITO",
+        name: "Arôme Caramel",
+        francoLabel: "Saveur caramel",
+        desc: "Arôme caramel doux et parfumé.",
+        price: 5000,
+        visualType: "coffee",
+        available: true,
+        popularScore: 14
       }
+    ];
 
-      const kind = item.visual || (
-        item.category === "Crêpe" ? "crepe" :
-        item.category === "Mojito" ? "mojito" :
-        item.category === "Jus" ? "juice_yellow" :
-        item.category === "Ice Coffee" ? "ice_coffee" : "hot_cup"
-      );
-
-      if (kind === "ice_coffee" || kind === "ice_caramel") {
-        const syrup = kind === "ice_caramel"
-          ? `<path d="M74 44 Q95 56 115 44 T146 48" stroke="#c97224" stroke-width="4" fill="none" stroke-linecap="round"/>`
-          : "";
-        return `
-          <svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="gBg" cx="50%" cy="55%" r="65%">
-                <stop offset="0%" stop-color="#453425"/>
-                <stop offset="100%" stop-color="#1b130c"/>
-              </radialGradient>
-            </defs>
-            <rect width="220" height="140" fill="url(#gBg)"/>
-            <ellipse cx="110" cy="124" rx="44" ry="8" fill="rgba(0,0,0,0.55)"/>
-            <path d="M78 34 L84 118 Q110 124 136 118 L142 34 Z" fill="#8b542b" stroke="rgba(255,255,255,0.45)" stroke-width="1.4"/>
-            <rect x="85" y="74" width="18" height="18" rx="3" fill="rgba(225,245,255,0.55)"/>
-            <rect x="115" y="78" width="17" height="17" rx="3" fill="rgba(225,245,255,0.5)"/>
-            <path d="M75 44 Q110 20 145 44 Q110 56 75 44 Z" fill="#f7f2ea"/>
-            ${syrup}
-            <ellipse cx="110" cy="34" rx="32" ry="7" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/>
-          </svg>
-        `;
+    /* ========================================================================
+       2. STATE & LOCAL STORAGE PERSISTENCE
+       ======================================================================== */
+    const state = {
+      items: [],
+      cart: [],
+      orders: [],
+      settings: { ...DEFAULT_SETTINGS },
+      activeCategory: "TOUT",
+      searchQuery: "",
+      activeView: "menu",
+      viewer: {
+        item: null,
+        mode: "AR",
+        posX: 0,
+        posY: 0,
+        rotX: 8,
+        rotY: 0,
+        scale: 1,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        cameraStream: null,
+        cameraActive: false
       }
+    };
 
-      if (kind === "crepe") {
-        return `
-          <svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="cBg" cx="50%" cy="55%" r="65%">
-                <stop offset="0%" stop-color="#453425"/>
-                <stop offset="100%" stop-color="#1b130c"/>
-              </radialGradient>
-            </defs>
-            <rect width="220" height="140" fill="url(#cBg)"/>
-            <ellipse cx="110" cy="118" rx="64" ry="13" fill="rgba(0,0,0,0.55)"/>
-            <ellipse cx="110" cy="109" rx="62" ry="15" fill="#f2ede4"/>
-            <ellipse cx="110" cy="108" rx="44" ry="9" fill="#faf7f2"/>
-            <path d="M58 100 Q110 56 162 100 Q134 113 110 111 Q86 113 58 100 Z" fill="#d3964d"/>
-            <path d="M78 88 Q110 74 142 90" stroke="#46200b" stroke-width="5" fill="none" stroke-linecap="round"/>
-            <path d="M88 96 Q112 85 134 97" stroke="#46200b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-            <ellipse cx="74" cy="91" rx="6.5" ry="4.5" fill="#d9383a"/>
-            <ellipse cx="146" cy="91" rx="6.5" ry="4.5" fill="#d9383a"/>
-          </svg>
-        `;
-      }
-
-      if (kind === "mojito") {
-        return `
-          <svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="mBg" cx="50%" cy="55%" r="65%">
-                <stop offset="0%" stop-color="#453425"/>
-                <stop offset="100%" stop-color="#1b130c"/>
-              </radialGradient>
-            </defs>
-            <rect width="220" height="140" fill="url(#mBg)"/>
-            <ellipse cx="110" cy="124" rx="40" ry="7" fill="rgba(0,0,0,0.55)"/>
-            <path d="M80 38 L86 118 Q110 124 134 118 L140 38 Z" fill="rgba(148, 224, 152, 0.42)" stroke="rgba(255,255,255,0.45)" stroke-width="1.4"/>
-            <circle cx="96" cy="42" r="5.5" fill="#46a84c"/>
-            <circle cx="118" cy="44" r="5" fill="#3a8f40"/>
-            <circle cx="132" cy="38" r="10.5" fill="#8fd649" stroke="#eef7cf" stroke-width="1.8"/>
-          </svg>
-        `;
-      }
-
-      if (kind === "juice_yellow" || kind === "juice_red") {
-        const fillCol = kind === "juice_red" ? "#e0485c" : "#f5a623";
-        const topCol = kind === "juice_red" ? "#ff8da1" : "#ffd166";
-        return `
-          <svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="jBg" cx="50%" cy="55%" r="65%">
-                <stop offset="0%" stop-color="#453425"/>
-                <stop offset="100%" stop-color="#1b130c"/>
-              </radialGradient>
-            </defs>
-            <rect width="220" height="140" fill="url(#jBg)"/>
-            <ellipse cx="110" cy="124" rx="40" ry="7" fill="rgba(0,0,0,0.55)"/>
-            <path d="M80 38 L86 118 Q110 124 134 118 L140 38 Z" fill="${fillCol}" stroke="rgba(255,255,255,0.45)" stroke-width="1.4"/>
-            <ellipse cx="110" cy="41" rx="30" ry="6.5" fill="${topCol}"/>
-          </svg>
-        `;
-      }
-
-      const artDetail = kind === "cappuccino"
-        ? `<circle cx="110" cy="62" r="14" fill="none" stroke="#6b3e1e" stroke-width="2.2"/><circle cx="110" cy="62" r="6" fill="#6b3e1e"/>`
-        : `<path d="M90 62 Q110 56 130 62" stroke="#c89c6c" stroke-width="2" fill="none"/>`;
-
-      return `
-        <svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="hBg" cx="50%" cy="55%" r="65%">
-              <stop offset="0%" stop-color="#453425"/>
-              <stop offset="100%" stop-color="#1b130c"/>
-            </radialGradient>
-          </defs>
-          <rect width="220" height="140" fill="url(#hBg)"/>
-          <ellipse cx="110" cy="118" rx="56" ry="11" fill="rgba(0,0,0,0.55)"/>
-          <ellipse cx="110" cy="110" rx="52" ry="12" fill="#efeae2"/>
-          <path d="M74 62 L79 105 Q110 114 141 105 L146 62 Z" fill="#f9f5ee"/>
-          <path d="M146 70 Q162 70 162 85 Q162 98 144 96" stroke="#f9f5ee" stroke-width="5.5" fill="none"/>
-          <ellipse cx="110" cy="62" rx="36" ry="8" fill="#ebd8be"/>
-          ${artDetail}
-        </svg>
-      `;
-    }
-
-    const KEY_DATA = "caffeine_v6_items";
-    const KEY_VER = "caffeine_v6_ver";
-    const KEY_ORD = "caffeine_v6_orders";
-
-    function loadItems() {
+    function loadState() {
       try {
-        if (localStorage.getItem(KEY_VER) === MENU_VER) {
-          const raw = localStorage.getItem(KEY_DATA);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length) return parsed;
-          }
-        }
-      } catch (e) {}
-      const copy = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-      localStorage.setItem(KEY_VER, MENU_VER);
-      localStorage.setItem(KEY_DATA, JSON.stringify(copy));
-      return copy;
-    }
+        const savedItems = localStorage.getItem(STORAGE_KEYS.ITEMS);
+        const savedCart = localStorage.getItem(STORAGE_KEYS.CART);
+        const savedOrders = localStorage.getItem(STORAGE_KEYS.ORDERS);
+        const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
 
-    let items = loadItems();
-    let orders = Number(localStorage.getItem(KEY_ORD) || "14");
-    let cart = [];
-    let activeTab = "TOUT";
-    let queryText = "";
-    let currentArItem = null;
-    let camStream = null;
-    let hudMode = "AR";
-    let dragPos = { x: 0, y: 0 };
+        state.items = savedItems ? JSON.parse(savedItems) : structuredClone(INITIAL_MENU_ITEMS);
+        state.cart = savedCart ? JSON.parse(savedCart) : [];
+        state.orders = savedOrders ? JSON.parse(savedOrders) : [
+          {
+            id: "CMD-1042",
+            table: "Table 02",
+            itemsCount: 3,
+            total: 16000,
+            note: "Café crème sans sucre",
+            time: "Aujourd'hui • 18:10"
+          },
+          {
+            id: "CMD-1041",
+            table: "Table 07",
+            itemsCount: 2,
+            total: 18000,
+            note: "Crêpe Nutella + Mojito Virgin",
+            time: "Aujourd'hui • 17:42"
+          }
+        ];
+        state.settings = savedSettings ? { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) } : { ...DEFAULT_SETTINGS };
+      } catch (err) {
+        console.error("Error loading from localStorage:", err);
+        state.items = structuredClone(INITIAL_MENU_ITEMS);
+        state.cart = [];
+        state.orders = [];
+        state.settings = { ...DEFAULT_SETTINGS };
+      }
+    }
 
     function persistItems() {
-      localStorage.setItem(KEY_VER, MENU_VER);
-      localStorage.setItem(KEY_DATA, JSON.stringify(items));
+      localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(state.items));
     }
 
-    function fmtPrice(v) {
-      if (!v || v === "À vérifier") return "À vérifier";
-      return String(v).includes("DT") ? v : `${v} DT`;
+    function persistCart() {
+      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(state.cart));
     }
 
-    function numPrice(v) {
-      const n = parseFloat(String(v).replace(",", ".").replace(/[^0-9.]/g, ""));
-      return isNaN(n) ? 0 : n;
+    function persistOrders() {
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
     }
 
-    function renderTabs() {
-      const tabs = ["TOUT", "JUS", "ICE COFFEE", "BOISSON", "CRÊPE", "CAFÉ / CHAUD", "THÉ", "MOJITO", "ARÔME"];
-      const el = document.getElementById("catTabs");
-      el.innerHTML = "";
-      tabs.forEach((t) => {
-        const b = document.createElement("button");
-        b.className = "cat-tab" + (t === activeTab ? " active" : "");
-        b.textContent = t;
-        b.onclick = () => {
-          activeTab = t;
-          renderTabs();
-          renderGrid();
-        };
-        el.appendChild(b);
-      });
+    function persistSettings() {
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
     }
 
-    function renderGrid() {
-      const root = document.getElementById("menuSections");
-      root.innerHTML = "";
-      const q = queryText.trim().toLowerCase();
-
-      const cats = [...new Set(items.map((i) => i.category))];
-      cats.forEach((cat) => {
-        if (activeTab !== "TOUT" && cat.toUpperCase() !== activeTab) return;
-
-        const list = items.filter(
-          (i) =>
-            i.category === cat &&
-            (!q ||
-              i.name.toLowerCase().includes(q) ||
-              i.category.toLowerCase().includes(q) ||
-              (i.desc && i.desc.toLowerCase().includes(q)))
-        );
-        if (!list.length) return;
-
-        const sec = document.createElement("section");
-        sec.className = "category-block";
-        sec.innerHTML = `<div class="category-header"><span>${cat}</span><span>${list.length} ARTICLES</span></div>`;
-
-        const grid = document.createElement("div");
-        grid.className = "cards-grid";
-
-        list.forEach((item) => {
-          const card = document.createElement("article");
-          card.className = "product-card";
-          card.innerHTML = `
-            <div>
-              <div class="photo-box" data-open="ar">${renderArt(item)}</div>
-              <div class="p-title">${item.name}</div>
-              <div class="p-price">${fmtPrice(item.price)}</div>
-              ${item.desc ? `<div class="p-desc">${item.desc}</div>` : ""}
-            </div>
-            <div class="p-actions">
-              <button class="add-link" data-open="cart">+ Ajouter au panier</button>
-              <button class="pill-3dar" data-open="ar">🧊 3D / AR</button>
-            </div>
-          `;
-
-          card.querySelector('[data-open="ar"]').onclick = () => openLiveAr(item);
-          card.querySelector('[data-open="cart"]').onclick = () => addCart(item);
-          grid.appendChild(card);
-        });
-
-        sec.appendChild(grid);
-        root.appendChild(sec);
-      });
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEYS.ITEMS);
+      localStorage.removeItem(STORAGE_KEYS.CART);
+      localStorage.removeItem(STORAGE_KEYS.ORDERS);
+      localStorage.removeItem(STORAGE_KEYS.SETTINGS);
+      loadState();
+      renderMenuView();
+      if (state.activeView === "admin") {
+        renderAdminDashboard();
+      }
+      showToast("Données réinitialisées selon la carte d'origine.");
     }
 
-    async function openLiveAr(item) {
-      currentArItem = item;
-      item.arViews = (item.arViews || 0) + 1;
-      persistItems();
+    /* ========================================================================
+       3. REAL-LIFE PHOTOGRAPHY ASSETS & SAFE FALLBACK RENDERER
+       ======================================================================== */
+    const CAFE_TABLE_PHOTO = "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=900&q=80";
 
-      document.getElementById("arTitle").textContent = item.name;
-      document.getElementById("arPrice").textContent = fmtPrice(item.price);
-      document.getElementById("arModal").classList.add("open");
+    const REAL_LIFE_PHOTOS = {
+      coffee: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=700&q=80",
+      cappuccino: "https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=700&q=80",
+      ice_coffee: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=700&q=80",
+      juice: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=700&q=80",
+      mojito: "https://images.unsplash.com/photo-1551538827-9c0e97b4c823?auto=format&fit=crop&w=700&q=80",
+      crepe: "https://images.unsplash.com/photo-1519676867240-f03562e64548?auto=format&fit=crop&w=700&q=80"
+    };
 
-      setHudMode("AR");
-      renderStageObject(item);
-      await startCamera();
+    function getRealPhotoForItem(item) {
+      if (item && item.photoUrl) return item.photoUrl;
+      const nameLower = String(item?.name || "").toLowerCase();
+      if (nameLower.includes("cappuccino") || nameLower.includes("capuccin")) {
+        return REAL_LIFE_PHOTOS.cappuccino;
+      }
+      if (nameLower.includes("mojito")) {
+        return REAL_LIFE_PHOTOS.mojito;
+      }
+      if (item?.visualType === "crepe") return REAL_LIFE_PHOTOS.crepe;
+      if (item?.visualType === "ice_coffee") return REAL_LIFE_PHOTOS.ice_coffee;
+      if (item?.visualType === "juice") return REAL_LIFE_PHOTOS.juice;
+      return REAL_LIFE_PHOTOS.coffee;
     }
 
-    function setHudMode(mode) {
-      hudMode = mode;
-      document.getElementById("hudArTab").classList.toggle("active", mode === "AR");
-      document.getElementById("hudObjTab").classList.toggle("active", mode === "OBJ");
-      if (mode === "OBJ") {
-        stopCamera();
-        document.getElementById("arFallbackBg").style.display = "flex";
-        document.getElementById("arStatusNote").textContent = "Mode Object — faites glisser ou pivoter l'article.";
+    function getCulinaryMedia(itemOrType, isStageViewer = false) {
+      const item = typeof itemOrType === "string" ? { visualType: itemOrType, name: itemOrType } : itemOrType;
+      const photoSrc = getRealPhotoForItem(item);
+      const fallbackSrc = REAL_LIFE_PHOTOS[item?.visualType] || REAL_LIFE_PHOTOS.coffee;
+      const cls = isStageViewer ? "ar-subject-photo" : "product-photo-img";
+
+      return `
+        <img
+          src="${escapeHtml(photoSrc)}"
+          alt="${escapeHtml(item?.name || "Spécialité café")}"
+          class="${cls}"
+          loading="lazy"
+          onerror="if(this.dataset.fb){this.style.display='none';}else{this.dataset.fb='1';this.src='${fallbackSrc}';}"
+        />
+      `;
+    }
+
+    function formatPriceDT(price) {
+      return `${Number(price || 0).toLocaleString("fr-FR")} DT`;
+    }
+
+    /* ========================================================================
+       4. VIEW SWITCHING
+       ======================================================================== */
+    function switchView(viewName) {
+      state.activeView = viewName;
+      const menuView = document.getElementById("menuView");
+      const adminView = document.getElementById("adminView");
+      const tabMenu = document.getElementById("tabMenu");
+      const tabAdmin = document.getElementById("tabAdmin");
+
+      if (viewName === "admin") {
+        menuView.classList.add("hidden");
+        adminView.classList.remove("hidden");
+        tabMenu.classList.remove("active");
+        tabMenu.setAttribute("aria-selected", "false");
+        tabAdmin.classList.add("active");
+        tabAdmin.setAttribute("aria-selected", "true");
+        renderAdminDashboard();
       } else {
-        document.getElementById("arStatusNote").textContent = "Mode AR — placez l'article sur la table devant vous.";
-        startCamera();
+        adminView.classList.add("hidden");
+        menuView.classList.remove("hidden");
+        tabAdmin.classList.remove("active");
+        tabAdmin.setAttribute("aria-selected", "false");
+        tabMenu.classList.add("active");
+        tabMenu.setAttribute("aria-selected", "true");
+        renderMenuView();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ========================================================================
+       5. MENU RENDERING, SEARCH & CATEGORIES
+       ======================================================================== */
+    function renderCategoryBar() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = CATEGORIES.map((cat) => {
+        const activeClass = state.activeCategory === cat ? "active" : "";
+        return `<button class="cat-pill ${activeClass}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">${cat}</button>`;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      state.activeCategory = cat;
+      renderCategoryBar();
+      renderMenuSections();
+    }
+
+    function handleSearchChange(val) {
+      state.searchQuery = val.trim().toLowerCase();
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !state.searchQuery);
+      renderMenuSections();
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      state.searchQuery = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      renderMenuSections();
+    }
+
+    function renderFeaturedBanner() {
+      const featuredItem = state.items.find((i) => i.id === "cafe-creme") || state.items[0];
+      const stage = document.getElementById("featuredVisualStage");
+      if (featuredItem && stage) {
+        stage.innerHTML = getCulinaryMedia(featuredItem, false);
       }
     }
 
-    function renderStageObject(item) {
-      dragPos = { x: 0, y: 0 };
-      const host = document.getElementById("arStageContent");
-      host.innerHTML = "";
+    function openFeaturedAR() {
+      const target = state.items.find((i) => i.id === "cafe-creme") || state.items[0];
+      if (target) open3DViewer(target.id, "AR");
+    }
 
-      if (item.glb) {
-        const mv = document.createElement("model-viewer");
-        mv.src = item.glb;
-        if (item.iosSrc) mv.setAttribute("ios-src", item.iosSrc);
-        mv.setAttribute("ar", "");
-        mv.setAttribute("ar-modes", "webxr scene-viewer quick-look");
-        mv.setAttribute("camera-controls", "");
-        mv.setAttribute("auto-rotate", "");
-        mv.setAttribute("alt", item.name);
-        host.appendChild(mv);
+    function addFeaturedToCart() {
+      const target = state.items.find((i) => i.id === "cafe-creme") || state.items[0];
+      if (target) addToCart(target.id);
+    }
+
+    function renderMenuSections() {
+      const container = document.getElementById("menuSectionsContainer");
+      const catsToShow =
+        state.activeCategory === "TOUT"
+          ? CATEGORIES.filter((c) => c !== "TOUT")
+          : [state.activeCategory];
+
+      let html = "";
+      let totalMatched = 0;
+
+      catsToShow.forEach((cat) => {
+        const catItems = state.items.filter((item) => {
+          if (item.category !== cat) return false;
+          if (!state.searchQuery) return true;
+          const haystack = `${item.name} ${item.category} ${item.francoLabel || ""} ${item.desc || ""}`.toLowerCase();
+          return haystack.includes(state.searchQuery);
+        });
+
+        if (catItems.length === 0) return;
+        totalMatched += catItems.length;
+
+        html += `
+          <section class="category-section" id="sec-${cat.replace(/[^a-zA-Z0-9]/g, "-")}">
+            <div class="section-header">
+              <h2 class="section-title">${cat}</h2>
+              <span class="section-count">${catItems.length} article${catItems.length > 1 ? "s" : ""}</span>
+            </div>
+            <div class="products-grid">
+              ${catItems.map((item) => renderProductCard(item)).join("")}
+            </div>
+          </section>
+        `;
+      });
+
+      if (totalMatched === 0) {
+        html = `
+          <div class="dash-panel" style="text-align: center; padding: 28px;">
+            <p style="font-weight: 700; margin-bottom: 6px;">Aucun article trouvé</p>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+              Essayez un autre mot-clé ou affichez toutes les catégories.
+            </p>
+            <button class="btn-gold-solid" onclick="clearSearch(); selectCategory('TOUT');">Afficher tout le menu</button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderProductCard(item) {
+      const isAvail = item.available !== false;
+      return `
+        <article class="product-card ${isAvail ? "" : "unavailable"}">
+          <div>
+            <div class="product-thumb-wrap" onclick="open3DViewer('${item.id}', 'AR')" title="Voir en Real-Life AR">
+              ${!isAvail ? `<span class="soldout-pill">Épuisé</span>` : ""}
+              <span class="ar-corner-badge">AR Real Life</span>
+              ${getCulinaryMedia(item, false)}
+            </div>
+            <h3 class="product-name" style="margin-top: 8px;">${escapeHtml(item.name)}</h3>
+            ${item.francoLabel ? `<div class="product-sub">${escapeHtml(item.francoLabel)}</div>` : ""}
+            <p class="product-desc">${escapeHtml(item.desc || "")}</p>
+          </div>
+
+          <div>
+            <div class="product-price-row">
+              <span class="product-price">${formatPriceDT(item.price)}</span>
+              ${item.priceNote ? `<span class="product-note-tag">${escapeHtml(item.priceNote)}</span>` : ""}
+            </div>
+            <div class="product-actions">
+              <button
+                class="btn-add-cart"
+                ${!isAvail ? "disabled" : ""}
+                onclick="addToCart('${item.id}')"
+              >
+                + Panier
+              </button>
+              <button class="btn-3d-mini" onclick="open3DViewer('${item.id}', 'AR')">
+                AR / Table
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderMenuView() {
+      document.getElementById("headerShopName").textContent = state.settings.shopName || "CAFÉ & SPÉCIALITÉS";
+      renderCategoryBar();
+      renderFeaturedBanner();
+      renderMenuSections();
+      updateCartUI();
+    }
+
+    /* ========================================================================
+       6. CART & TABLE ORDERS
+       ======================================================================== */
+    function addToCart(itemId) {
+      const item = state.items.find((i) => i.id === itemId);
+      if (!item) return;
+      if (item.available === false) {
+        showToast("Cet article est actuellement indisponible.");
         return;
       }
 
-      const wrap = document.createElement("div");
-      wrap.className = "ar-placed-item";
-      wrap.innerHTML = `
-        <div class="ar-item-card">${renderArt(item)}</div>
-        <div class="ar-ground-shadow"></div>
-      `;
-      enableDrag(wrap);
-      host.appendChild(wrap);
+      const existing = state.cart.find((c) => c.id === itemId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          id: item.id,
+          name: item.name,
+          price: Number(item.price),
+          visualType: item.visualType,
+          qty: 1
+        });
+      }
+
+      item.popularScore = (item.popularScore || 0) + 1;
+      persistItems();
+      persistCart();
+      updateCartUI();
+      showToast(`${item.name} ajouté (${formatPriceDT(item.price)})`);
     }
 
-    function enableDrag(el) {
-      let dragging = false;
-      let sx = 0;
-      let sy = 0;
-      el.onpointerdown = (e) => {
-        dragging = true;
-        sx = e.clientX;
-        sy = e.clientY;
-        el.setPointerCapture(e.pointerId);
-      };
-      el.onpointermove = (e) => {
-        if (!dragging) return;
-        dragPos.x += e.clientX - sx;
-        dragPos.y += e.clientY - sy;
-        sx = e.clientX;
-        sy = e.clientY;
-        el.style.transform = `translate(${dragPos.x}px, ${dragPos.y}px)`;
-      };
-      el.onpointerup = () => { dragging = false; };
+    function updateCartQty(itemId, delta) {
+      const idx = state.cart.findIndex((c) => c.id === itemId);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      persistCart();
+      updateCartUI();
+      renderCartDrawerItems();
     }
 
-    async function startCamera() {
-      if (hudMode !== "AR") return;
-      stopCamera();
-      const vid = document.getElementById("arCamVideo");
-      const fb = document.getElementById("arFallbackBg");
+    function getCartTotals() {
+      let count = 0;
+      let total = 0;
+      state.cart.forEach((c) => {
+        count += c.qty;
+        total += Number(c.price) * c.qty;
+      });
+      return { count, total };
+    }
+
+    function updateCartUI() {
+      const { count, total } = getCartTotals();
+      document.getElementById("headerCartBadge").textContent = count;
+      document.getElementById("floatingCartCount").textContent = count;
+      document.getElementById("floatingCartTotal").textContent = formatPriceDT(total);
+      document.getElementById("drawerItemCount").textContent = `${count} article${count > 1 ? "s" : ""}`;
+      document.getElementById("drawerTotalPrice").textContent = formatPriceDT(total);
+    }
+
+    function openCartDrawer() {
+      document.getElementById("orderTableInput").value = state.settings.defaultTable || "Table 04";
+      renderCartDrawerItems();
+      document.getElementById("cartDrawerBackdrop").classList.add("open");
+    }
+
+    function closeCartDrawer() {
+      document.getElementById("cartDrawerBackdrop").classList.remove("open");
+    }
+
+    function renderCartDrawerItems() {
+      const list = document.getElementById("cartItemsList");
+      if (state.cart.length === 0) {
+        list.innerHTML = `
+          <div style="text-align: center; padding: 36px 14px; color: var(--text-muted);">
+            <p style="font-weight: 700; margin-bottom: 4px;">Votre panier est vide</p>
+            <p style="font-size: 0.8rem;">Ajoutez un café, un mojito ou une crêpe pour commander.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = state.cart
+        .map(
+          (c) => `
+          <div class="cart-item-row">
+            <div>
+              <div style="font-weight: 800; font-size: 0.88rem;">${escapeHtml(c.name)}</div>
+              <div style="font-size: 0.78rem; color: var(--gold-bright);">${formatPriceDT(c.price * c.qty)}</div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="updateCartQty('${c.id}', -1)" aria-label="Diminuer">－</button>
+              <span style="font-weight: 800; min-width: 20px; text-align: center;">${c.qty}</span>
+              <button class="qty-btn" onclick="updateCartQty('${c.id}', 1)" aria-label="Augmenter">＋</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function submitTableOrder() {
+      const { count, total } = getCartTotals();
+      if (count === 0) {
+        showToast("Ajoutez au moins un article avant de commander.");
+        return;
+      }
+
+      const tableVal = (document.getElementById("orderTableInput").value || state.settings.defaultTable || "Table").trim();
+      const noteVal = (document.getElementById("orderNoteInput").value || "").trim();
+
+      const newOrder = {
+        id: `CMD-${Math.floor(1050 + Math.random() * 8900)}`,
+        table: tableVal,
+        itemsCount: count,
+        total,
+        note: noteVal || "Standard",
+        time: "À l'instant"
+      };
+
+      state.orders.unshift(newOrder);
+      state.cart = [];
+      persistOrders();
+      persistCart();
+      updateCartUI();
+      renderCartDrawerItems();
+      document.getElementById("orderNoteInput").value = "";
+      closeCartDrawer();
+      showToast(`Commande envoyée (${tableVal}) • Total: ${formatPriceDT(total)}`);
+
+      if (state.activeView === "admin") {
+        renderAdminDashboard();
+      }
+    }
+
+    /* ========================================================================
+       7. REAL-LIFE AR & TABLE PLACEMENT VIEWER
+       ======================================================================== */
+    function open3DViewer(itemId, initialMode = "AR") {
+      const item = state.items.find((i) => i.id === itemId);
+      if (!item) return;
+
+      state.viewer.item = item;
+      state.viewer.posX = 0;
+      state.viewer.posY = 0;
+      state.viewer.rotX = 8;
+      state.viewer.rotY = 0;
+      state.viewer.scale = 1;
+
+      const fallbackImg = document.getElementById("arTableFallbackBg");
+      if (fallbackImg && !fallbackImg.src) {
+        fallbackImg.src = CAFE_TABLE_PHOTO;
+      }
+
+      document.getElementById("arModalCategory").textContent = item.category;
+      document.getElementById("arModalTitle").textContent = item.name;
+      document.getElementById("arModalPrice").textContent = formatPriceDT(item.price);
+      document.getElementById("arModalDesc").textContent = item.desc || "";
+      document.getElementById("object3dTransform").innerHTML = getCulinaryMedia(item, true);
+
+      setViewerMode(initialMode);
+      apply3DTransform();
+      document.getElementById("arModalBackdrop").classList.add("open");
+    }
+
+    function closeArModal() {
+      stopLiveCamera();
+      document.getElementById("arModalBackdrop").classList.remove("open");
+    }
+
+    function setViewerMode(mode) {
+      state.viewer.mode = mode;
+      const btn3D = document.getElementById("btnMode3D");
+      const btnAR = document.getElementById("btnModeAR");
+      const viewport = document.getElementById("stage3dViewport");
+      const fallbackBg = document.getElementById("arTableFallbackBg");
+      const badge = document.getElementById("arStatusBadge");
+
+      if (mode === "AR") {
+        btnAR.classList.add("active");
+        btn3D.classList.remove("active");
+        viewport.classList.add("ar-active");
+        if (!state.viewer.cameraActive) {
+          fallbackBg.classList.add("active");
+        }
+        badge.textContent = state.viewer.cameraActive
+          ? "⌖ Caméra Live AR • Glisser pour placer sur la table"
+          : "⌖ AR Real Life (Table Café) • Glisser pour placer";
+      } else {
+        btn3D.classList.add("active");
+        btnAR.classList.remove("active");
+        viewport.classList.remove("ar-active");
+        fallbackBg.classList.remove("active");
+        badge.textContent = "◈ Vue Table 360° • Glisser pour orienter";
+      }
+    }
+
+    async function toggleLiveCamera() {
+      if (state.viewer.cameraActive) {
+        stopLiveCamera();
+        setViewerMode("AR");
+        showToast("Caméra AR arrêtée (vue table café).");
+        return;
+      }
+
+      const videoEl = document.getElementById("arCameraVideo");
+      const fallbackBg = document.getElementById("arTableFallbackBg");
+      const camBtn = document.getElementById("arCameraBtn");
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        fb.style.display = "flex";
-        document.getElementById("arStatusNote").textContent = "Caméra non supportée ici — article posé sur la table virtuelle.";
+        setViewerMode("AR");
+        showToast("Caméra indisponible : vue AR sur table café activée.");
         return;
       }
 
       try {
-        camStream = await navigator.mediaDevices.getUserMedia({
+        const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: "environment" } },
           audio: false
         });
-        vid.srcObject = camStream;
-        vid.style.display = "block";
-        fb.style.display = "none";
-        document.getElementById("arStatusNote").textContent = "Caméra AR active — bougez l'article sur votre table.";
+        state.viewer.cameraStream = stream;
+        state.viewer.cameraActive = true;
+        videoEl.srcObject = stream;
+        videoEl.classList.add("live");
+        fallbackBg.classList.remove("active");
+        camBtn.textContent = "Stop Caméra";
+        setViewerMode("AR");
+        showToast("Caméra AR activée ! Placez le produit sur votre table.");
       } catch (err) {
-        fb.style.display = "flex";
-        document.getElementById("arStatusNote").textContent = "Caméra bloquée ou absente — glissez l'article sur la table à l'écran.";
+        console.warn("Camera fallback:", err);
+        state.viewer.cameraActive = false;
+        setViewerMode("AR");
+        showToast("Caméra non autorisée : vue AR Real-Life sur table café.");
       }
     }
 
-    function stopCamera() {
-      if (camStream) {
-        camStream.getTracks().forEach((t) => t.stop());
-        camStream = null;
+    function stopLiveCamera() {
+      if (state.viewer.cameraStream) {
+        state.viewer.cameraStream.getTracks().forEach((track) => track.stop());
+        state.viewer.cameraStream = null;
       }
-      const vid = document.getElementById("arCamVideo");
-      vid.srcObject = null;
-      vid.style.display = "none";
+      state.viewer.cameraActive = false;
+      const videoEl = document.getElementById("arCameraVideo");
+      const camBtn = document.getElementById("arCameraBtn");
+      if (videoEl) {
+        videoEl.srcObject = null;
+        videoEl.classList.remove("live");
+      }
+      if (camBtn) {
+        camBtn.textContent = "Activer Caméra";
+      }
     }
 
-    function closeLiveAr() {
-      stopCamera();
-      document.getElementById("arModal").classList.remove("open");
+    function startDrag3D(e) {
+      state.viewer.dragging = true;
+      state.viewer.lastX = e.clientX;
+      state.viewer.lastY = e.clientY;
     }
 
-    function captureSnapshot() {
-      const vid = document.getElementById("arCamVideo");
-      if (vid.style.display === "block" && vid.videoWidth) {
-        const canvas = document.createElement("canvas");
-        canvas.width = vid.videoWidth;
-        canvas.height = vid.videoHeight;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
-        const link = document.createElement("a");
-        link.download = `${(currentArItem?.name || "ar").replace(/\s+/g, "_")}.png`;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
+    function moveDrag3D(e) {
+      if (!state.viewer.dragging) return;
+      const dx = e.clientX - state.viewer.lastX;
+      const dy = e.clientY - state.viewer.lastY;
+      state.viewer.lastX = e.clientX;
+      state.viewer.lastY = e.clientY;
+
+      if (state.viewer.mode === "AR") {
+        state.viewer.posX = Math.max(-110, Math.min(110, state.viewer.posX + dx));
+        state.viewer.posY = Math.max(-75, Math.min(75, state.viewer.posY + dy));
+        state.viewer.rotY += dx * 0.25;
       } else {
-        alert("Aperçu AR prêt !");
+        state.viewer.rotY += dx * 0.65;
+        state.viewer.rotX = Math.max(-35, Math.min(35, state.viewer.rotX - dy * 0.35));
       }
+      apply3DTransform();
     }
 
-    function addCart(item) {
-      const found = cart.find((c) => c.id === item.id);
-      if (found) found.qty += 1;
-      else cart.push({ ...item, qty: 1 });
-      syncCart();
+    function endDrag3D() {
+      state.viewer.dragging = false;
     }
 
-    function syncCart() {
-      const qty = cart.reduce((s, i) => s + i.qty, 0);
-      const total = cart.reduce((s, i) => s + numPrice(i.price) * i.qty, 0);
-      document.getElementById("cartBadge").textContent = qty;
-      const bar = document.getElementById("floatingCart");
-      if (qty > 0) {
-        bar.classList.add("visible");
-        document.getElementById("floatingCartText").textContent = `${qty} article${qty > 1 ? "s" : ""} • ${total} DT`;
-      } else {
-        bar.classList.remove("visible");
-      }
-
-      const list = document.getElementById("cartList");
-      list.innerHTML = cart.length ? "" : `<p style="font-size: 13px; color: var(--muted);">Panier vide.</p>`;
-      cart.forEach((c) => {
-        const row = document.createElement("div");
-        row.className = "cart-row";
-        row.innerHTML = `
-          <div>
-            <strong>${c.name}</strong> <span style="color: var(--muted);">x${c.qty}</span>
-            <div style="font-size: 11px; color: var(--gold);">${fmtPrice(c.price)}</div>
-          </div>
-          <div style="display: flex; gap: 6px;">
-            <button class="sm-btn" data-m="-">-</button>
-            <button class="sm-btn" data-m="+">+</button>
-          </div>
-        `;
-        row.querySelector('[data-m="-"]').onclick = () => {
-          c.qty -= 1;
-          if (c.qty <= 0) cart = cart.filter((x) => x.id !== c.id);
-          syncCart();
-        };
-        row.querySelector('[data-m="+"]').onclick = () => {
-          c.qty += 1;
-          syncCart();
-        };
-        list.appendChild(row);
-      });
-      document.getElementById("cartTotal").textContent = `${total} DT`;
+    function adjustZoom(delta) {
+      state.viewer.scale = Math.max(0.65, Math.min(1.65, Number((state.viewer.scale + delta).toFixed(2))));
+      apply3DTransform();
     }
 
-    function renderDash() {
-      const arSum = items.reduce((s, i) => s + (i.arViews || 0), 0);
-      const glbSum = items.filter((i) => i.glb).length;
-      const top = [...items].sort((a, b) => (b.arViews || 0) - (a.arViews || 0))[0];
+    function reset3DTransform() {
+      state.viewer.posX = 0;
+      state.viewer.posY = 0;
+      state.viewer.rotX = 8;
+      state.viewer.rotY = 0;
+      state.viewer.scale = 1;
+      apply3DTransform();
+    }
 
-      document.getElementById("kpiGrid").innerHTML = `
-        <div class="kpi-card"><div class="kpi-lbl">Articles</div><div class="kpi-num">${items.length}</div></div>
-        <div class="kpi-card"><div class="kpi-lbl">Vues 3D / AR</div><div class="kpi-num">${arSum}</div></div>
-        <div class="kpi-card"><div class="kpi-lbl">Top AR</div><div class="kpi-num" style="font-size: 13px;">${top ? top.name : "-"}</div></div>
-        <div class="kpi-card"><div class="kpi-lbl">Modèles .GLB</div><div class="kpi-num">${glbSum} / ${items.length}</div></div>
-        <div class="kpi-card"><div class="kpi-lbl">Commandes</div><div class="kpi-num">${orders}</div></div>
+    function apply3DTransform() {
+      const el = document.getElementById("object3dTransform");
+      const angleReadout = document.getElementById("arAngleReadout");
+      const zoomReadout = document.getElementById("zoomReadout");
+      if (!el) return;
+
+      el.style.transform = `translate3d(${state.viewer.posX}px, ${state.viewer.posY}px, 0) scale(${state.viewer.scale}) rotateX(${state.viewer.rotX}deg) rotateY(${state.viewer.rotY}deg)`;
+      angleReadout.textContent = `${Math.round(state.viewer.rotY % 360)}°`;
+      zoomReadout.textContent = `${Math.round(state.viewer.scale * 100)}%`;
+    }
+
+    function addCurrentArItemToCart() {
+      if (!state.viewer.item) return;
+      addToCart(state.viewer.item.id);
+      closeArModal();
+    }
+
+    /* ========================================================================
+       8. ADMIN DASHBOARD CRUD, STATS & QR CODE
+       ======================================================================== */
+    function renderAdminDashboard() {
+      document.getElementById("shopTitleInput").value = state.settings.shopName || "";
+      document.getElementById("tableNumberInput").value = state.settings.defaultTable || "";
+
+      renderAdminKPIs();
+      renderAdminItemsList();
+      renderPopularItems();
+      renderRecentOrders();
+      drawMenuQRCode();
+    }
+
+    function renderAdminKPIs() {
+      const totalItems = state.items.length;
+      const availableCount = state.items.filter((i) => i.available !== false).length;
+      const ordersRevenue = state.orders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+      const { total: cartTotal, count: cartCount } = getCartTotals();
+
+      document.getElementById("adminKpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Articles Menu</div>
+          <div class="kpi-value">${totalItems}</div>
+          <div class="kpi-sub">${availableCount} disponibles</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Commandes Reçues</div>
+          <div class="kpi-value">${state.orders.length}</div>
+          <div class="kpi-sub">Session active</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Commandes</div>
+          <div class="kpi-value">${formatPriceDT(ordersRevenue)}</div>
+          <div class="kpi-sub">Dinar Tunisien (DT)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Panier Actuel</div>
+          <div class="kpi-value">${formatPriceDT(cartTotal)}</div>
+          <div class="kpi-sub">${cartCount} article(s)</div>
+        </div>
       `;
-
-      const body = document.getElementById("dashBody");
-      body.innerHTML = "";
-      items.forEach((it) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${it.category}</td>
-          <td><strong>${it.name}</strong></td>
-          <td>${fmtPrice(it.price)}</td>
-          <td>${it.glb ? "✅ .glb" : it.image ? "🖼️ Photo" : "🍽️ Visuel"}</td>
-          <td>${it.arViews || 0}</td>
-          <td style="display: flex; gap: 4px;">
-            <button class="sm-btn" data-act="p">Prix</button>
-            <button class="sm-btn" data-act="m">Média</button>
-            <button class="sm-btn del" data-act="d">Suppr</button>
-          </td>
-        `;
-        tr.querySelector('[data-act="p"]').onclick = () => {
-          const val = prompt(`Nouveau prix pour ${it.name} :`, it.price);
-          if (val && val.trim()) {
-            it.price = val.trim();
-            persistItems();
-            renderGrid();
-            renderDash();
-          }
-        };
-        tr.querySelector('[data-act="m"]').onclick = () => {
-          const img = prompt(`URL photo pour ${it.name} :`, it.image || "");
-          if (img !== null) it.image = img.trim();
-          const glb = prompt(`URL .glb pour ${it.name} :`, it.glb || "");
-          if (glb !== null) it.glb = glb.trim();
-          persistItems();
-          renderGrid();
-          renderDash();
-        };
-        tr.querySelector('[data-act="d"]').onclick = () => {
-          if (confirm(`Supprimer ${it.name} ?`)) {
-            items = items.filter((x) => x.id !== it.id);
-            persistItems();
-            renderGrid();
-            renderDash();
-          }
-        };
-        body.appendChild(tr);
-      });
     }
 
-    document.getElementById("searchToggleBtn").onclick = () => {
-      const w = document.getElementById("searchWrap");
-      w.classList.toggle("open");
-      if (w.classList.contains("open")) document.getElementById("searchInput").focus();
-    };
-    document.getElementById("searchInput").oninput = (e) => {
-      queryText = e.target.value;
-      renderGrid();
-    };
-    document.getElementById("heroArBtn").onclick = () => {
-      const first = items.find((i) => i.name.includes("Café Crème")) || items[0];
-      if (first) openLiveAr(first);
-    };
-    document.getElementById("closeArBtn").onclick = closeLiveAr;
-    document.getElementById("hudArTab").onclick = () => setHudMode("AR");
-    document.getElementById("hudObjTab").onclick = () => setHudMode("OBJ");
-    document.getElementById("arCamToggleBtn").onclick = startCamera;
-    document.getElementById("arSnapBtn").onclick = captureSnapshot;
-    document.getElementById("shutterBtn").onclick = captureSnapshot;
-    document.getElementById("arAddCartBtn").onclick = () => {
-      if (currentArItem) {
-        addCart(currentArItem);
-        closeLiveAr();
+    function handleSaveItem(event) {
+      event.preventDefault();
+      const editId = document.getElementById("editItemId").value;
+      const name = document.getElementById("itemNameInput").value.trim();
+      const category = document.getElementById("itemCategorySelect").value;
+      const price = Number(document.getElementById("itemPriceInput").value || 0);
+      const francoLabel = document.getElementById("itemFrancoInput").value.trim();
+      const desc = document.getElementById("itemDescInput").value.trim();
+      const visualType = document.getElementById("itemVisualTypeSelect").value;
+      const available = document.getElementById("itemAvailableSelect").value === "true";
+      const photoUrl = document.getElementById("itemPhotoUrlInput").value.trim();
+
+      if (!name) return;
+
+      if (editId) {
+        const idx = state.items.findIndex((i) => i.id === editId);
+        if (idx !== -1) {
+          state.items[idx] = {
+            ...state.items[idx],
+            name,
+            category,
+            price,
+            francoLabel,
+            desc,
+            visualType,
+            available,
+            photoUrl: photoUrl || state.items[idx].photoUrl || ""
+          };
+          showToast(`Article mis à jour : ${name}`);
+        }
+      } else {
+        state.items.unshift({
+          id: `item-${Date.now()}`,
+          name,
+          category,
+          price,
+          francoLabel,
+          desc: desc || `${name} préparé frais.`,
+          visualType,
+          available,
+          photoUrl,
+          popularScore: 5
+        });
+        showToast(`Nouvel article ajouté : ${name}`);
       }
-    };
 
-    document.getElementById("cartOpenBtn").onclick = () => document.getElementById("cartModal").classList.add("open");
-    document.getElementById("floatingCart").onclick = () => document.getElementById("cartModal").classList.add("open");
-    document.getElementById("closeCartBtn").onclick = () => document.getElementById("cartModal").classList.remove("open");
-    document.getElementById("clearCartBtn").onclick = () => { cart = []; syncCart(); };
-    document.getElementById("orderBtn").onclick = () => {
-      if (!cart.length) return;
-      orders += 1;
-      localStorage.setItem(KEY_ORD, String(orders));
-      alert("Commande envoyée !");
-      cart = [];
-      syncCart();
-      document.getElementById("cartModal").classList.remove("open");
-    };
-
-    document.getElementById("dashOpenBtn").onclick = () => {
-      renderDash();
-      document.getElementById("dashModal").classList.add("open");
-    };
-    document.getElementById("closeDashBtn").onclick = () => document.getElementById("dashModal").classList.remove("open");
-
-    document.getElementById("addForm").onsubmit = (e) => {
-      e.preventDefault();
-      items.unshift({
-        id: "it-" + Date.now(),
-        category: document.getElementById("fCat").value,
-        visual: document.getElementById("fCat").value === "Crêpe" ? "crepe" : "ice_coffee",
-        name: document.getElementById("fName").value.trim(),
-        price: document.getElementById("fPrice").value.trim(),
-        desc: document.getElementById("fDesc").value.trim(),
-        image: document.getElementById("fImg").value.trim(),
-        glb: document.getElementById("fGlb").value.trim(),
-        iosSrc: "",
-        arViews: 0
-      });
       persistItems();
-      e.target.reset();
-      renderGrid();
-      renderDash();
-    };
+      cancelEditItem();
+      renderAdminDashboard();
+    }
 
-    document.getElementById("exportBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "menu-cafe.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    };
+    function startEditItem(itemId) {
+      const item = state.items.find((i) => i.id === itemId);
+      if (!item) return;
 
-    document.getElementById("resetBtn").onclick = () => {
-      if (confirm("Réinitialiser la carte ?")) {
-        items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-        persistItems();
-        renderGrid();
-        renderDash();
+      document.getElementById("editItemId").value = item.id;
+      document.getElementById("itemNameInput").value = item.name;
+      document.getElementById("itemCategorySelect").value = item.category;
+      document.getElementById("itemPriceInput").value = item.price;
+      document.getElementById("itemFrancoInput").value = item.francoLabel || "";
+      document.getElementById("itemDescInput").value = item.desc || "";
+      document.getElementById("itemVisualTypeSelect").value = item.visualType || "coffee";
+      document.getElementById("itemAvailableSelect").value = String(item.available !== false);
+      document.getElementById("itemPhotoUrlInput").value = item.photoUrl || "";
+
+      document.getElementById("formHeading").textContent = `Modifier : ${item.name}`;
+      document.getElementById("saveItemBtnText").textContent = "Mettre à Jour l'Article";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+      window.scrollTo({ top: 120, behavior: "smooth" });
+    }
+
+    function cancelEditItem() {
+      document.getElementById("editItemId").value = "";
+      document.getElementById("itemForm").reset();
+      document.getElementById("formHeading").textContent = "Ajouter un Nouvel Article";
+      document.getElementById("saveItemBtnText").textContent = "Enregistrer dans le Menu";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+    }
+
+    function toggleItemAvailability(itemId) {
+      const item = state.items.find((i) => i.id === itemId);
+      if (!item) return;
+      item.available = item.available === false ? true : false;
+      persistItems();
+      renderAdminDashboard();
+      showToast(`${item.name} : ${item.available ? "Disponible" : "Indisponible"}`);
+    }
+
+    function deleteItem(itemId) {
+      const idx = state.items.findIndex((i) => i.id === itemId);
+      if (idx === -1) return;
+      const removed = state.items[idx];
+      state.items.splice(idx, 1);
+      state.cart = state.cart.filter((c) => c.id !== itemId);
+      persistItems();
+      persistCart();
+      updateCartUI();
+      renderAdminDashboard();
+      showToast(`Supprimé : ${removed.name}`);
+    }
+
+    function renderAdminItemsList() {
+      const filterText = (document.getElementById("adminFilterInput")?.value || "").trim().toLowerCase();
+      const filterCat = document.getElementById("adminCategoryFilter")?.value || "ALL";
+
+      const filtered = state.items.filter((item) => {
+        if (filterCat !== "ALL" && item.category !== filterCat) return false;
+        if (!filterText) return true;
+        return `${item.name} ${item.category} ${item.francoLabel || ""}`.toLowerCase().includes(filterText);
+      });
+
+      document.getElementById("adminTotalCount").textContent = filtered.length;
+      const container = document.getElementById("adminItemsList");
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p style="font-size: 0.82rem; color: var(--text-muted);">Aucun article correspondant.</p>`;
+        return;
       }
-    };
 
-    renderTabs();
-    renderGrid();
-    syncCart();
+      container.innerHTML = filtered
+        .map((item) => {
+          const isAvail = item.available !== false;
+          return `
+            <div class="admin-item-row">
+              <div class="admin-item-info">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <strong style="font-size: 0.88rem;">${escapeHtml(item.name)}</strong>
+                  <span style="font-size: 0.7rem; color: var(--gold-bright); background: rgba(212,175,55,0.12); padding: 2px 7px; border-radius: 999px;">${escapeHtml(item.category)}</span>
+                  <span class="status-badge-avail ${isAvail ? "ok" : "no"}">${isAvail ? "Disponible" : "Indisponible"}</span>
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">
+                  Prix : <strong style="color: var(--gold-bright);">${formatPriceDT(item.price)}</strong>
+                  ${item.francoLabel ? ` • ${escapeHtml(item.francoLabel)}` : ""}
+                </div>
+              </div>
+
+              <div class="admin-item-actions">
+                <button class="btn-sm" onclick="toggleItemAvailability('${item.id}')">${isAvail ? "Marquer Épuisé" : "Activer"}</button>
+                <button class="btn-sm gold" onclick="startEditItem('${item.id}')">Modifier</button>
+                <button class="btn-sm danger" onclick="deleteItem('${item.id}')">Supprimer</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderPopularItems() {
+      const top = [...state.items]
+        .sort((a, b) => (b.popularScore || 0) - (a.popularScore || 0))
+        .slice(0, 5);
+
+      document.getElementById("popularItemsList").innerHTML = top
+        .map(
+          (item, index) => `
+          <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(212,175,55,0.1);">
+            <span>#${index + 1} ${escapeHtml(item.name)}</span>
+            <strong style="color: var(--gold-bright);">${formatPriceDT(item.price)}</strong>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderRecentOrders() {
+      const el = document.getElementById("recentOrdersList");
+      if (state.orders.length === 0) {
+        el.innerHTML = `<p>Aucune commande enregistrée pour l'instant.</p>`;
+        return;
+      }
+
+      el.innerHTML = state.orders
+        .map(
+          (o) => `
+          <div class="admin-item-row">
+            <div>
+              <strong style="color: var(--gold-bright);">${escapeHtml(o.id)}</strong> • <strong>${escapeHtml(o.table)}</strong>
+              <span style="color: var(--text-muted); font-size: 0.75rem;">(${escapeHtml(o.time)})</span>
+              <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">
+                ${o.itemsCount} article(s) • Note : ${escapeHtml(o.note || "—")}
+              </div>
+            </div>
+            <div style="font-weight: 800; color: var(--gold-bright);">${formatPriceDT(o.total)}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function handleShopSettingsChange() {
+      state.settings.shopName = document.getElementById("shopTitleInput").value.trim() || DEFAULT_SETTINGS.shopName;
+      state.settings.defaultTable = document.getElementById("tableNumberInput").value.trim() || DEFAULT_SETTINGS.defaultTable;
+      persistSettings();
+      document.getElementById("headerShopName").textContent = state.settings.shopName;
+      drawMenuQRCode();
+    }
+
+    function getShareableMenuUrl() {
+      const tableSlug = encodeURIComponent(state.settings.defaultTable || "Table 04");
+      return `${window.location.origin}${window.location.pathname}?menu=ar&table=${tableSlug}`;
+    }
+
+    function copyMenuLink() {
+      const url = getShareableMenuUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast("Lien du menu AR copié !"));
+      } else {
+        showToast(url);
+      }
+    }
+
+    function drawMenuQRCode() {
+      const canvas = document.getElementById("qrCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const size = canvas.width;
+      const cells = 21;
+      const cellSize = Math.floor(size / cells);
+      const offset = Math.floor((size - cells * cellSize) / 2);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+
+      const seedStr = `${state.settings.shopName}|${state.settings.defaultTable}`;
+      let hash = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash ^= seedStr.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      function isFinder(r, c) {
+        const inTopLeft = r < 7 && c < 7;
+        const inTopRight = r < 7 && c >= cells - 7;
+        const inBottomLeft = r >= cells - 7 && c < 7;
+        return inTopLeft || inTopRight || inBottomLeft;
+      }
+
+      function drawFinder(r0, c0) {
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            ctx.fillStyle = border || center ? "#120e0b" : "#ffffff";
+            ctx.fillRect(
+              offset + (c0 + c) * cellSize,
+              offset + (r0 + r) * cellSize,
+              cellSize,
+              cellSize
+            );
+          }
+        }
+      }
+
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          if (isFinder(r, c)) continue;
+          const bit = ((hash >>> ((r * cells + c) % 24)) ^ (r * 7 + c * 13)) & 1;
+          ctx.fillStyle = bit ? "#120e0b" : "#ffffff";
+          ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+        }
+      }
+
+      drawFinder(0, 0);
+      drawFinder(0, cells - 7);
+      drawFinder(cells - 7, 0);
+    }
+
+    /* ========================================================================
+       9. UTILITIES & INITIALIZATION
+       ======================================================================== */
+    function handleBackdropClose(event, backdropId) {
+      if (event.target.id === backdropId) {
+        if (backdropId === "arModalBackdrop") {
+          closeArModal();
+        } else {
+          document.getElementById(backdropId).classList.remove("open");
+        }
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      renderMenuView();
+
+      const photoFileInput = document.getElementById("itemPhotoFileInput");
+      if (photoFileInput) {
+        photoFileInput.addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === "string") {
+              document.getElementById("itemPhotoUrlInput").value = reader.result;
+              showToast("Photo importée prête à être enregistrée.");
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+    });
   </script>
 </body>
 </html>
