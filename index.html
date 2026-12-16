@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Menu Digital AR — Café</title>
+  <title>Menu Digital 3D / AR</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
     :root {
-      --bg: #120f0c;
-      --surface: #1e1812;
-      --surface-2: #2a2118;
-      --gold: #d4af37;
-      --gold-soft: rgba(212, 175, 55, 0.16);
-      --text: #f7f3eb;
-      --muted: #b8ad9e;
-      --border: rgba(212, 175, 55, 0.25);
+      --bg: #0b0a09;
+      --card: #161310;
+      --card-2: #1f1a15;
+      --gold: #f0b92d;
+      --gold-dim: rgba(240, 185, 45, 0.28);
+      --text: #ffffff;
+      --muted: #b5aba0;
       --radius: 16px;
     }
 
@@ -25,646 +25,439 @@
     }
 
     body {
-      background: radial-gradient(circle at top, #241b12 0%, var(--bg) 60%);
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 48px;
+      padding-bottom: 60px;
     }
 
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(18, 15, 12, 0.92);
+      background: rgba(11, 10, 9, 0.94);
       backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
+      border-bottom: 1px solid var(--gold-dim);
+      padding: 12px 14px;
     }
 
-    .top-bar {
+    .header-wrap {
       max-width: 960px;
-      margin: 0 auto 10px;
+      margin: 0 auto;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .brand {
+    .top-row {
       display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
 
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 1px solid var(--gold);
-      display: grid;
-      place-items: center;
-      background: var(--gold-soft);
-      font-size: 18px;
-    }
-
-    .brand h1 {
+    .site-title {
       font-size: 16px;
-      letter-spacing: 0.08em;
+      font-weight: 800;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--gold);
     }
 
-    .brand p {
+    .site-sub {
       font-size: 12px;
       color: var(--muted);
     }
 
-    .search-box {
-      max-width: 960px;
-      margin: 0 auto 10px;
-    }
-
-    .search-box input {
+    #searchInput {
       width: 100%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-dim);
+      background: var(--card);
       color: var(--text);
       font-size: 14px;
       outline: none;
     }
 
-    .search-box input:focus {
+    #searchInput:focus {
       border-color: var(--gold);
     }
 
-    .tabs {
-      max-width: 960px;
-      margin: 0 auto;
+    .cat-bar {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 4px;
       scrollbar-width: none;
     }
 
-    .tabs::-webkit-scrollbar {
+    .cat-bar::-webkit-scrollbar {
       display: none;
     }
 
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      padding: 8px 14px;
+    .cat-btn {
+      padding: 7px 13px;
       border-radius: 999px;
+      border: 1px solid var(--gold-dim);
+      background: var(--card);
+      color: var(--muted);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       white-space: nowrap;
       cursor: pointer;
-      transition: 0.2s;
     }
 
-    .tab-btn.active,
-    .tab-btn:hover {
+    .cat-btn.active,
+    .cat-btn:hover {
       background: var(--gold);
-      color: #14100c;
+      color: #111;
       border-color: var(--gold);
     }
 
     main {
       max-width: 960px;
-      margin: 20px auto 0;
-      padding: 0 16px;
+      margin: 18px auto 0;
+      padding: 0 14px;
     }
 
-    .category-section {
-      margin-bottom: 28px;
+    .section-block {
+      margin-bottom: 26px;
     }
 
-    .category-title {
-      font-size: 15px;
+    .section-heading {
+      font-size: 16px;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       color: var(--gold);
       margin-bottom: 12px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
     }
 
-    .grid {
+    .products-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
       gap: 14px;
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .product-card {
+      background: var(--card);
+      border: 1.5px solid var(--gold-dim);
       border-radius: var(--radius);
-      overflow: hidden;
-      cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: var(--gold);
-    }
-
-    .card-thumb {
-      width: 100%;
-      height: 155px;
-      background: linear-gradient(145deg, #2d2217, #17120d);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .card-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .thumb-fallback {
-      font-size: 48px;
-    }
-
-    .ar-badge {
-      position: absolute;
-      bottom: 10px;
-      right: 10px;
-      background: rgba(18, 15, 12, 0.88);
-      color: var(--gold);
-      border: 1px solid var(--gold);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .card-body {
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .card-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .item-name {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .item-price {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--gold);
-      white-space: nowrap;
-    }
-
-    .item-note {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    /* Action sheet ("Voir en AR") when clicking an item */
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 40;
-      padding: 16px;
-    }
-
-    .sheet-backdrop.open {
-      display: flex;
-    }
-
-    .sheet {
-      width: 100%;
-      max-width: 460px;
-      background: var(--surface);
-      border: 1px solid var(--gold);
-      border-radius: 20px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .sheet-top {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .sheet-img-box {
-      width: 72px;
-      height: 72px;
-      border-radius: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      flex-shrink: 0;
-      font-size: 32px;
-    }
-
-    .sheet-img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .btn-primary-ar {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 12px;
-      border: none;
-      background: var(--gold);
-      color: #14100c;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-secondary {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* Fullscreen Table AR View */
-    .ar-view {
-      position: fixed;
-      inset: 0;
-      background: #090806;
-      z-index: 60;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      touch-action: none;
-    }
-
-    .ar-view.open {
-      display: flex;
-    }
-
-    video#camFeed {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .table-guide {
-      position: relative;
-      z-index: 2;
-      margin: auto;
-      width: 240px;
-      height: 130px;
-      border-radius: 50%;
-      border: 2px dashed rgba(212, 175, 55, 0.75);
-      background: radial-gradient(circle, rgba(212, 175, 55, 0.14), transparent 70%);
-      pointer-events: none;
-    }
-
-    .placed-item {
-      position: absolute;
-      z-index: 3;
-      left: 50%;
-      top: 52%;
-      transform: translate(-50%, -50%) scale(1);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: grab;
-      user-select: none;
-    }
-
-    .placed-item:active {
-      cursor: grabbing;
-    }
-
-    .placed-visual {
-      width: 150px;
-      height: 150px;
-      border-radius: 22px;
-      background: rgba(30, 24, 18, 0.85);
-      border: 2px solid var(--gold);
-      box-shadow: 0 24px 36px rgba(0, 0, 0, 0.75);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      font-size: 64px;
-    }
-
-    .placed-visual img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .table-shadow {
-      width: 130px;
-      height: 24px;
-      margin-top: -6px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.65);
-      filter: blur(5px);
-    }
-
-    .ar-hud-top {
-      position: relative;
-      z-index: 4;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78), transparent);
-    }
-
-    .ar-hud-bottom {
-      position: relative;
-      z-index: 4;
-      padding: 14px 16px 22px;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+      padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .ar-controls {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
+    .stage-box {
+      position: relative;
+      width: 100%;
+      height: 185px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: radial-gradient(circle, #262019 0%, #100e0c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .ctrl-btn {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(30, 24, 18, 0.9);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      --poster-color: transparent;
+    }
+
+    .photo-box {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 54px;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .ar-trigger {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      z-index: 4;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(11, 10, 9, 0.88);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    .ar-status {
+    .ar-trigger:hover {
+      background: var(--gold);
+      color: #111;
+    }
+
+    .product-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .product-price {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .product-note {
       font-size: 12px;
       color: var(--muted);
+    }
+
+    /* Aperçu caméra si aucun modèle .glb/.usdz n'est encore lié */
+    .ar-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #070605;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .ar-fallback.open {
+      display: flex;
+    }
+
+    .ar-fallback video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .ar-top {
+      position: relative;
+      z-index: 2;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
+    }
+
+    .ar-center {
+      position: relative;
+      z-index: 2;
+      margin: auto;
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: rgba(22, 19, 16, 0.88);
+      border: 1.5px solid var(--gold);
       text-align: center;
+    }
+
+    .ar-bottom {
+      position: relative;
+      z-index: 2;
+      padding: 14px;
+      text-align: center;
+      font-size: 12px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+    }
+
+    .btn-close {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-dim);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="top-bar">
-      <div class="brand">
-        <div class="brand-badge">☕</div>
+    <div class="header-wrap">
+      <div class="top-row">
         <div>
-          <h1>Nos Spécialités</h1>
-          <p>Enzel ala ay article w chouf "Voir en AR"</p>
+          <div class="site-title">Menu Digital 3D / AR</div>
+          <div class="site-sub">Rotation 3D + bouton AR sur chaque article</div>
         </div>
       </div>
+      <input id="searchInput" type="search" placeholder="Rechercher un article..." />
+      <div class="cat-bar" id="catBar"></div>
     </div>
-
-    <div class="search-box">
-      <input id="searchInput" type="search" placeholder="Lawwej ala article..." />
-    </div>
-
-    <div class="tabs" id="categoryTabs"></div>
   </header>
 
-  <main id="menuContainer"></main>
+  <main id="menuRoot"></main>
 
-  <!-- Sheet when clicking an item -->
-  <div class="sheet-backdrop" id="itemSheet" aria-hidden="true">
-    <div class="sheet">
-      <div class="sheet-top">
-        <div class="sheet-img-box" id="sheetImgBox">☕</div>
-        <div>
-          <div class="item-name" id="sheetTitle">Article</div>
-          <div class="item-price" id="sheetPrice">0 DT</div>
-          <div class="item-note" id="sheetNote"></div>
-        </div>
-      </div>
-      <button class="btn-primary-ar" id="openArBtn">Voir en AR</button>
-      <button class="btn-secondary" id="closeSheetBtn">Sakker</button>
-    </div>
-  </div>
-
-  <!-- Table AR Overlay -->
-  <div class="ar-view" id="arView" aria-hidden="true">
-    <video id="camFeed" autoplay playsinline muted></video>
-
-    <div class="ar-hud-top">
+  <div class="ar-fallback" id="arFallback" aria-hidden="true">
+    <video id="arVideo" autoplay playsinline muted></video>
+    <div class="ar-top">
       <div>
-        <div class="item-name" id="arItemName">Article</div>
-        <div class="item-price" id="arItemPrice"></div>
+        <div class="product-title" id="fbTitle">Article</div>
+        <div class="product-price" id="fbPrice"></div>
       </div>
-      <button class="ctrl-btn" id="exitArBtn">Khrouj</button>
+      <button class="btn-close" id="closeFbBtn">Fermer</button>
     </div>
-
-    <div class="table-guide"></div>
-
-    <div class="placed-item" id="placedItem">
-      <div class="placed-visual" id="placedVisual">☕</div>
-      <div class="table-shadow"></div>
+    <div class="ar-center">
+      <div id="fbEmoji" style="font-size: 52px; margin-bottom: 6px;">☕</div>
+      <div class="product-title" id="fbName">Article</div>
+      <div class="product-note">Lie un fichier .glb et .usdz pour la vraie 3D AR sur table</div>
     </div>
-
-    <div class="ar-hud-bottom">
-      <div class="ar-controls">
-        <button class="ctrl-btn" id="zoomOutBtn">-</button>
-        <button class="ctrl-btn" id="resetPosBtn">Wast ttawla</button>
-        <button class="ctrl-btn" id="zoomInBtn">+</button>
-      </div>
-      <div class="ar-status" id="arStatus">
-        Jarreb tswira ala ttawla w jarrek b sbe3ek bech t7otou f blasto.
-      </div>
-    </div>
+    <div class="ar-bottom" id="fbStatus">Caméra AR</div>
   </div>
 
   <script>
-    // T9der tzid image url fi kol item: image: "images/cafe-creme.jpg"
-    const MENU_DATA = [
+    // Ajoutez image: "...", glb: "models/xxx.glb", iosSrc: "models/xxx.usdz" pour chaque article
+    const MENU = [
       {
         category: "Jus",
         emoji: "🥤",
         items: [
-          { name: "Citron", price: "3,400", image: "" },
-          { name: "Orange", price: "3,400", image: "" },
-          { name: "Fraise", price: "5000", image: "" },
-          { name: "Kiwi banane", price: "7000", image: "" },
-          { name: "Lait de poule", price: "7000", image: "" }
+          { name: "Citron", price: "3,400", image: "", glb: "", iosSrc: "" },
+          { name: "Orange", price: "3,400", image: "", glb: "", iosSrc: "" },
+          { name: "Fraise", price: "5000", image: "", glb: "", iosSrc: "" },
+          { name: "Kiwi banane", price: "7000", image: "", glb: "", iosSrc: "" },
+          { name: "Lait de poule", price: "7000", image: "", glb: "", iosSrc: "" }
         ]
       },
       {
         category: "Ice Coffee",
         emoji: "🧊",
         items: [
-          { name: "American", price: "4000", image: "" },
-          { name: "Macchiato", price: "5000", image: "" },
-          { name: "Macchiato caramel", price: "6000", image: "" }
+          { name: "American", price: "4000", image: "", glb: "", iosSrc: "" },
+          { name: "Macchiato", price: "5000", image: "", glb: "", iosSrc: "" },
+          { name: "Macchiato caramel", price: "6000", image: "", glb: "", iosSrc: "" }
         ]
       },
       {
         category: "Thé",
         emoji: "🍵",
         items: [
-          { name: "Thé", price: "2900", image: "" },
-          { name: "Café", price: "2500", note: "Exp : 2500", image: "" },
-          { name: "Amande", price: "3900", image: "" },
-          { name: "Américain", price: "3000", image: "" },
-          { name: "Baglaoua", price: "6000", image: "" }
+          { name: "Thé", price: "2900", image: "", glb: "", iosSrc: "" },
+          { name: "Café", price: "2500", note: "Exp : 2500", image: "", glb: "", iosSrc: "" },
+          { name: "Amande", price: "3900", image: "", glb: "", iosSrc: "" },
+          { name: "Américain", price: "3000", image: "", glb: "", iosSrc: "" },
+          { name: "Baglaoua", price: "6000", image: "", glb: "", iosSrc: "" }
         ]
       },
       {
         category: "Café / Chaud",
         emoji: "☕",
         items: [
-          { name: "Cappuccino", price: "2700", image: "" },
-          { name: "Spécial", price: "3500", image: "" },
-          { name: "Café crème", price: "3000", image: "" },
-          { name: "Nescafé", price: "2900", image: "" },
-          { name: "Cappuccino", price: "3000", note: "2e ligne fl cahier", image: "" },
-          { name: "Chocolat chaud", price: "5000", image: "" }
+          { name: "Cappuccino", price: "2700", image: "", glb: "", iosSrc: "" },
+          { name: "Spécial", price: "3500", image: "", glb: "", iosSrc: "" },
+          { name: "Café crème", price: "3000", image: "", glb: "", iosSrc: "" },
+          { name: "Nescafé", price: "2900", image: "", glb: "", iosSrc: "" },
+          { name: "Cappuccino", price: "3000", note: "2e ligne sur le cahier", image: "", glb: "", iosSrc: "" },
+          { name: "Chocolat chaud", price: "5000", image: "", glb: "", iosSrc: "" }
         ]
       },
       {
         category: "Mojito",
         emoji: "🍹",
         items: [
-          { name: "Virgin", price: "4000", image: "" },
-          { name: "Strawberry", price: "5000", image: "" },
-          { name: "Blueberry", price: "5000", image: "" },
-          { name: "Piña colada", price: "7000", image: "" },
-          { name: "Fruits des bois", price: "À vérifier", note: "Raturé fl cahier [À vérifier]", image: "" }
+          { name: "Virgin", price: "4000", image: "", glb: "", iosSrc: "" },
+          { name: "Strawberry", price: "5000", image: "", glb: "", iosSrc: "" },
+          { name: "Blueberry", price: "5000", image: "", glb: "", iosSrc: "" },
+          { name: "Piña colada", price: "7000", image: "", glb: "", iosSrc: "" },
+          { name: "Fruits des bois", price: "À vérifier", note: "Raturé sur le cahier [À vérifier]", image: "", glb: "", iosSrc: "" }
         ]
       },
       {
         category: "Boisson",
         emoji: "💧",
         items: [
-          { name: "Eau 1L", price: "2000", image: "" },
-          { name: "Canette", price: "3000", image: "" }
+          { name: "Eau 1L", price: "2000", image: "", glb: "", iosSrc: "" },
+          { name: "Canette", price: "3000", image: "", glb: "", iosSrc: "" }
         ]
       },
       {
         category: "Crêpe",
         emoji: "🥞",
         items: [
-          { name: "Fromage", price: "5000", image: "" },
-          { name: "Thon fromage", price: "7000", image: "" },
-          { name: "Salé", price: "5000", image: "" },
-          { name: "Salé fruits de mer", price: "8000", image: "" },
-          { name: "Nutella", price: "8000", image: "" },
-          { name: "Nutella fruits secs", price: "À vérifier", note: "Noisette / Choco / Pistache [À vérifier]", image: "" },
-          { name: "Pistache", price: "À vérifier", note: "À vérifier fl cahier", image: "" }
+          { name: "Fromage", price: "5000", image: "", glb: "", iosSrc: "" },
+          { name: "Thon fromage", price: "7000", image: "", glb: "", iosSrc: "" },
+          { name: "Salé", price: "5000", image: "", glb: "", iosSrc: "" },
+          { name: "Salé fruits de mer", price: "8000", image: "", glb: "", iosSrc: "" },
+          { name: "Nutella", price: "8000", image: "", glb: "", iosSrc: "" },
+          { name: "Nutella fruits secs", price: "À vérifier", note: "Noisette / Choco / Pistache [À vérifier]", image: "", glb: "", iosSrc: "" },
+          { name: "Pistache", price: "À vérifier", note: "À vérifier sur le cahier", image: "", glb: "", iosSrc: "" }
         ]
       },
       {
         category: "Arôme",
         emoji: "✨",
         items: [
-          { name: "Vanille", price: "5000", image: "" },
-          { name: "Noisette", price: "5000 DT", image: "" },
-          { name: "Caramel", price: "5000 DT", image: "" },
-          { name: "Bol concentré", price: "1000 DT", note: "Maktoub 'Boit concentré' [À vérifier]", image: "" },
-          { name: "Dose menthe", price: "1000 DT", note: "À vérifier fl cahier", image: "" }
+          { name: "Vanille", price: "5000", image: "", glb: "", iosSrc: "" },
+          { name: "Noisette", price: "5000 DT", image: "", glb: "", iosSrc: "" },
+          { name: "Caramel", price: "5000 DT", image: "", glb: "", iosSrc: "" },
+          { name: "Bol concentré", price: "1000 DT", note: "Écrit 'Boit concentré' [À vérifier]", image: "", glb: "", iosSrc: "" },
+          { name: "Dose menthe", price: "1000 DT", note: "À vérifier sur le cahier", image: "", glb: "", iosSrc: "" }
         ]
       }
     ];
 
-    let activeCategory = "Tout";
-    let searchQuery = "";
-    let selectedItem = null;
-    let selectedEmoji = "☕";
-    let camStream = null;
+    let selectedCat = "Tout";
+    let searchTerm = "";
+    let activeStream = null;
 
-    // Position & scale on table
-    let offsetX = 0;
-    let offsetY = 0;
-    let scale = 1;
-    let dragging = false;
-    let pointerStartX = 0;
-    let pointerStartY = 0;
-
-    const tabsEl = document.getElementById("categoryTabs");
-    const menuContainerEl = document.getElementById("menuContainer");
+    const catBarEl = document.getElementById("catBar");
+    const menuRootEl = document.getElementById("menuRoot");
     const searchInputEl = document.getElementById("searchInput");
+    const arFallbackEl = document.getElementById("arFallback");
+    const arVideoEl = document.getElementById("arVideo");
 
-    const sheetEl = document.getElementById("itemSheet");
-    const sheetImgBoxEl = document.getElementById("sheetImgBox");
-    const sheetTitleEl = document.getElementById("sheetTitle");
-    const sheetPriceEl = document.getElementById("sheetPrice");
-    const sheetNoteEl = document.getElementById("sheetNote");
-
-    const arViewEl = document.getElementById("arView");
-    const camFeedEl = document.getElementById("camFeed");
-    const arItemNameEl = document.getElementById("arItemName");
-    const arItemPriceEl = document.getElementById("arItemPrice");
-    const placedItemEl = document.getElementById("placedItem");
-    const placedVisualEl = document.getElementById("placedVisual");
-    const arStatusEl = document.getElementById("arStatus");
-
-    function renderMediaHTML(item, fallbackEmoji) {
-      if (item.image) {
-        return `<img src="${item.image}" alt="${item.name}" />`;
-      }
-      return `<span class="thumb-fallback">${fallbackEmoji}</span>`;
-    }
-
-    function renderTabs() {
-      const categories = ["Tout", ...MENU_DATA.map((c) => c.category)];
-      tabsEl.innerHTML = "";
-      categories.forEach((cat) => {
-        const btn = document.createElement("button");
-        btn.className = "tab-btn" + (cat === activeCategory ? " active" : "");
-        btn.textContent = cat;
-        btn.addEventListener("click", () => {
-          activeCategory = cat;
-          renderTabs();
+    function renderCategories() {
+      const cats = ["Tout", ...MENU.map((c) => c.category)];
+      catBarEl.innerHTML = "";
+      cats.forEach((cat) => {
+        const b = document.createElement("button");
+        b.className = "cat-btn" + (cat === selectedCat ? " active" : "");
+        b.textContent = cat;
+        b.onclick = () => {
+          selectedCat = cat;
+          renderCategories();
           renderMenu();
-        });
-        tabsEl.appendChild(btn);
+        };
+        catBarEl.appendChild(b);
       });
     }
 
-    function renderMenu() {
-      menuContainerEl.innerHTML = "";
-      const q = searchQuery.trim().toLowerCase();
+    function buildStage(item, emoji) {
+      if (item.glb) {
+        const mv = document.createElement("model-viewer");
+        mv.src = item.glb;
+        if (item.iosSrc) mv.setAttribute("ios-src", item.iosSrc);
+        mv.setAttribute("ar", "");
+        mv.setAttribute("ar-modes", "webxr scene-viewer quick-look");
+        mv.setAttribute("camera-controls", "");
+        mv.setAttribute("touch-action", "pan-y");
+        mv.setAttribute("alt", item.name);
+        return mv;
+      }
 
-      MENU_DATA.forEach((group) => {
-        if (activeCategory !== "Tout" && group.category !== activeCategory) return;
+      const div = document.createElement("div");
+      div.className = "photo-box";
+      div.innerHTML = item.image
+        ? `<img src="${item.image}" alt="${item.name}" />`
+        : `<span>${emoji}</span>`;
+      return div;
+    }
+
+    function renderMenu() {
+      menuRootEl.innerHTML = "";
+      const q = searchTerm.trim().toLowerCase();
+
+      MENU.forEach((group) => {
+        if (selectedCat !== "Tout" && group.category !== selectedCat) return;
 
         const items = group.items.filter(
           (it) =>
@@ -674,149 +467,95 @@
         );
         if (!items.length) return;
 
-        const section = document.createElement("section");
-        section.className = "category-section";
-        section.innerHTML = `<h2 class="category-title">${group.emoji} ${group.category}</h2>`;
+        const sec = document.createElement("section");
+        sec.className = "section-block";
+        sec.innerHTML = `<h2 class="section-heading">${group.emoji} ${group.category}</h2>`;
 
         const grid = document.createElement("div");
-        grid.className = "grid";
+        grid.className = "products-grid";
 
         items.forEach((item) => {
           const card = document.createElement("article");
-          card.className = "card";
-          card.innerHTML = `
-            <div class="card-thumb">
-              ${renderMediaHTML(item, group.emoji)}
-              <span class="ar-badge">Voir en AR</span>
-            </div>
-            <div class="card-body">
-              <div class="card-row">
-                <div class="item-name">${item.name}</div>
-                <div class="item-price">${item.price}</div>
-              </div>
-              ${item.note ? `<div class="item-note">${item.note}</div>` : ""}
-            </div>
+          card.className = "product-card";
+
+          const stage = document.createElement("div");
+          stage.className = "stage-box";
+          const mediaEl = buildStage(item, group.emoji);
+          stage.appendChild(mediaEl);
+
+          const arBtn = document.createElement("button");
+          arBtn.className = "ar-trigger";
+          arBtn.textContent = "AR";
+          arBtn.onclick = () => launchAR(item, group.emoji, mediaEl);
+          stage.appendChild(arBtn);
+
+          const info = document.createElement("div");
+          info.innerHTML = `
+            <div class="product-title">${item.name}</div>
+            <div class="product-price">${item.price}</div>
+            ${item.note ? `<div class="product-note">${item.note}</div>` : ""}
           `;
-          card.addEventListener("click", () => openItemSheet(item, group.emoji));
+
+          card.appendChild(stage);
+          card.appendChild(info);
           grid.appendChild(card);
         });
 
-        section.appendChild(grid);
-        menuContainerEl.appendChild(section);
+        sec.appendChild(grid);
+        menuRootEl.appendChild(sec);
       });
     }
 
-    function openItemSheet(item, emoji) {
-      selectedItem = item;
-      selectedEmoji = emoji;
-      sheetTitleEl.textContent = item.name;
-      sheetPriceEl.textContent = item.price;
-      sheetNoteEl.textContent = item.note || "";
-      sheetImgBoxEl.innerHTML = renderMediaHTML(item, emoji);
-      sheetEl.classList.add("open");
-      sheetEl.setAttribute("aria-hidden", "false");
-    }
+    async function launchAR(item, emoji, mediaEl) {
+      if (mediaEl && typeof mediaEl.activateAR === "function" && item.glb) {
+        try {
+          await mediaEl.activateAR();
+          return;
+        } catch (e) {
+          // Repli caméra si AR natif non disponible
+        }
+      }
 
-    function closeItemSheet() {
-      sheetEl.classList.remove("open");
-      sheetEl.setAttribute("aria-hidden", "true");
-    }
-
-    function applyPlacedTransform() {
-      placedItemEl.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) scale(${scale})`;
-    }
-
-    async function startTableAR() {
-      if (!selectedItem) return;
-      closeItemSheet();
-
-      offsetX = 0;
-      offsetY = 0;
-      scale = 1;
-      applyPlacedTransform();
-
-      arItemNameEl.textContent = selectedItem.name;
-      arItemPriceEl.textContent = selectedItem.price;
-      placedVisualEl.innerHTML = renderMediaHTML(selectedItem, selectedEmoji);
-
-      arViewEl.classList.add("open");
-      arViewEl.setAttribute("aria-hidden", "false");
-      arStatusEl.textContent = "T7all fl camera...";
+      document.getElementById("fbTitle").textContent = item.name;
+      document.getElementById("fbPrice").textContent = item.price;
+      document.getElementById("fbEmoji").textContent = emoji;
+      document.getElementById("fbName").textContent = item.name;
+      arFallbackEl.classList.add("open");
+      arFallbackEl.setAttribute("aria-hidden", "false");
 
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
-          camStream = await navigator.mediaDevices.getUserMedia({
+          activeStream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: { ideal: "environment" } },
             audio: false
           });
-          camFeedEl.srcObject = camStream;
-          arStatusEl.textContent = "Wajjeh ttawla w jarrek l'article b sbe3ek.";
+          arVideoEl.srcObject = activeStream;
+          document.getElementById("fbStatus").textContent =
+            "Caméra active — sans fichier .glb/.usdz, la 3D réelle sur table n'est pas chargée";
         } catch (err) {
-          arStatusEl.textContent = "Camera mch m7loula — jarreb t7rik l'article ala ttawla.";
+          document.getElementById("fbStatus").textContent =
+            "Caméra refusée ou indisponible";
         }
-      } else {
-        arStatusEl.textContent = "Navigateur ma ysupportich l'camera — jarreb t7rik l'article.";
       }
     }
 
-    function stopTableAR() {
-      if (camStream) {
-        camStream.getTracks().forEach((t) => t.stop());
-        camStream = null;
+    function closeFallback() {
+      if (activeStream) {
+        activeStream.getTracks().forEach((t) => t.stop());
+        activeStream = null;
       }
-      camFeedEl.srcObject = null;
-      arViewEl.classList.remove("open");
-      arViewEl.setAttribute("aria-hidden", "true");
+      arVideoEl.srcObject = null;
+      arFallbackEl.classList.remove("open");
+      arFallbackEl.setAttribute("aria-hidden", "true");
     }
 
-    document.getElementById("openArBtn").addEventListener("click", startTableAR);
-    document.getElementById("closeSheetBtn").addEventListener("click", closeItemSheet);
-    sheetEl.addEventListener("click", (e) => {
-      if (e.target === sheetEl) closeItemSheet();
-    });
-
-    document.getElementById("exitArBtn").addEventListener("click", stopTableAR);
-    document.getElementById("zoomInBtn").addEventListener("click", () => {
-      scale = Math.min(2.2, +(scale + 0.15).toFixed(2));
-      applyPlacedTransform();
-    });
-    document.getElementById("zoomOutBtn").addEventListener("click", () => {
-      scale = Math.max(0.5, +(scale - 0.15).toFixed(2));
-      applyPlacedTransform();
-    });
-    document.getElementById("resetPosBtn").addEventListener("click", () => {
-      offsetX = 0;
-      offsetY = 0;
-      scale = 1;
-      applyPlacedTransform();
-    });
-
-    placedItemEl.addEventListener("pointerdown", (e) => {
-      dragging = true;
-      pointerStartX = e.clientX;
-      pointerStartY = e.clientY;
-      placedItemEl.setPointerCapture(e.pointerId);
-    });
-
-    placedItemEl.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      offsetX += e.clientX - pointerStartX;
-      offsetY += e.clientY - pointerStartY;
-      pointerStartX = e.clientX;
-      pointerStartY = e.clientY;
-      applyPlacedTransform();
-    });
-
-    placedItemEl.addEventListener("pointerup", () => {
-      dragging = false;
-    });
-
-    searchInputEl.addEventListener("input", (e) => {
-      searchQuery = e.target.value;
+    document.getElementById("closeFbBtn").onclick = closeFallback;
+    searchInputEl.oninput = (e) => {
+      searchTerm = e.target.value;
       renderMenu();
-    });
+    };
 
-    renderTabs();
+    renderCategories();
     renderMenu();
   </script>
 </body>
