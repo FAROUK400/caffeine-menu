@@ -1,607 +1,718 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#17130f">
-  <title>CAFFEINE — Menu, 3D AR & Dashboard</title>
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu Digital 3D / AR — Café</title>
   <style>
     :root {
-      --bg: #17130f;
-      --panel: #211b15;
-      --cream: #f7eddf;
-      --muted: #b9a991;
-      --gold: #d8a45b;
-      --line: #493827;
-      --red: #c66a51;
-      --success: #2ecc71;
-      --warning: #f39c12;
+      --bg: #120f0c;
+      --surface: #1e1812;
+      --surface-2: #282018;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --text: #f7f3eb;
+      --muted: #b8ad9e;
+      --border: rgba(212, 175, 55, 0.25);
+      --radius: 16px;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
     body {
-      margin: 0;
-      background: radial-gradient(ellipse at 50% -12%, #49301d 0, #211810 35%, #15110d 76%);
-      color: var(--cream);
-      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #241b12 0%, var(--bg) 60%);
+      color: var(--text);
       min-height: 100vh;
+      padding-bottom: 48px;
     }
 
-    .wrap { max-width: 1180px; margin: auto; padding: 22px 18px 120px; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(18, 15, 12, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+    }
 
-    .topbar {
+    .top-bar {
+      max-width: 960px;
+      margin: 0 auto 12px;
       display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
       align-items: center;
       gap: 10px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--line);
-      flex-wrap: wrap;
     }
 
-    .brand-mini { font-family: Georgia, serif; letter-spacing: .16em; color: var(--gold); font-size: 16px; font-weight: 600; }
-    .nav-switch { display: flex; gap: 8px; }
-
-    .nav-btn {
-      border: 1px solid var(--line);
-      background: var(--panel);
-      color: var(--cream);
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .nav-btn.active { background: var(--gold); border-color: var(--gold); color: #21170d; }
-
-    .badge-count {
-      background: #e74c3c;
-      color: #fff;
-      padding: 1px 6px;
-      border-radius: 10px;
-      font-size: 11px;
-      margin-left: 4px;
-    }
-
-    header { text-align: center; padding: 30px 12px 25px; border-bottom: 1px solid #6a4c2c; }
-    .mark { width: 58px; height: 58px; border: 1px solid var(--gold); border-radius: 50%; display: grid; place-items: center; margin: 0 auto 13px; color: var(--gold); font-size: 27px; }
-    .eyebrow { letter-spacing: .34em; text-transform: uppercase; color: var(--gold); font-size: 10px; }
-    h1 { font: 500 clamp(43px, 8vw, 72px)/1 Georgia, serif; letter-spacing: .16em; margin: 10px 0 9px; }
-    .subtitle { color: var(--muted); font-size: 12px; letter-spacing: .24em; }
-    .intro { max-width: 620px; margin: 16px auto 0; color: #d2c1aa; font-size: 13px; line-height: 1.6; }
-
-    .toolbar { position: sticky; top: 0; z-index: 5; padding: 14px 0 12px; background: #17130fee; backdrop-filter: blur(14px); }
-    .search { width: 100%; background: #241c14; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; color: var(--cream); font-size: 15px; outline: none; }
-    .tabs { display: flex; gap: 8px; overflow: auto; padding: 12px 0 2px; scrollbar-width: none; }
-    .tabs button { white-space: nowrap; border: 1px solid var(--line); background: #211a13; color: var(--muted); border-radius: 30px; padding: 9px 15px; font-size: 12px; cursor: pointer; }
-    .tabs button.active { background: var(--gold); border-color: var(--gold); color: #21170d; font-weight: 800; }
-
-    .section { margin: 24px 0 0; }
-    .section-head { display: flex; align-items: center; gap: 13px; margin: 0 0 14px; }
-    .section-head h2 { font: 500 26px Georgia, serif; margin: 0; color: #f3dfc2; }
-    .section-head:after { content: ""; height: 1px; background: linear-gradient(90deg, var(--line), transparent); flex: 1; }
-    .count { font-size: 11px; color: var(--muted); }
-
-    .items { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .item { overflow: hidden; position: relative; background: linear-gradient(160deg, #2a2118, #1e1812); border: 1px solid #4a3827; border-radius: 17px; display: flex; flex-direction: column; min-width: 0; }
-    .photo-wrap { height: 190px; position: relative; background: #2c2117; overflow: hidden; }
-    .photo { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .photo-fallback { display: none; position: absolute; inset: 0; place-items: center; font-size: 55px; color: var(--gold); }
-    .photo-wrap.failed .photo { display: none; }
-    .photo-wrap.failed .photo-fallback { display: grid; }
-
-    .ar-badge {
-      position: absolute;
-      bottom: 10px;
-      right: 10px;
-      z-index: 2;
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
       border: 1px solid var(--gold);
-      background: rgba(23, 19, 15, 0.9);
-      color: var(--gold);
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
+      display: grid;
+      place-items: center;
+      background: var(--gold-soft);
+      font-size: 18px;
     }
-    .ar-badge:hover { background: var(--gold); color: #21170d; }
 
-    .item-content { padding: 14px 15px 9px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
-    .item h3 { font-size: 15px; line-height: 1.25; margin: 0; font-weight: 700; color: #fff4e5; }
-    .item p { font-size: 11px; color: var(--muted); margin: 0; line-height: 1.4; min-height: 30px; }
+    .brand h1 {
+      font-size: 16px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
 
-    .price-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 15px 13px; }
-    .price { display: inline-flex; align-items: center; min-height: 32px; border-radius: 9px; padding: 6px 10px; background: #3a2b1b; color: #f0c47e; border: 1px solid #77552e; font-size: 14px; font-weight: 800; white-space: nowrap; }
-    .currency { font-size: 10px; opacity: .8; margin-left: 4px; }
-    .add { border: 0; background: var(--gold); color: #21170d; border-radius: 20px; padding: 9px 13px; font-weight: 850; font-size: 12px; cursor: pointer; }
-    .qty { display: flex; align-items: center; gap: 9px; color: var(--cream); font-weight: 800; font-size: 13px; }
-    .qty button { width: 29px; height: 29px; border: 1px solid #6b5032; border-radius: 50%; background: #30251c; color: var(--cream); font-size: 18px; cursor: pointer; }
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
 
-    .empty { text-align: center; color: var(--muted); padding: 35px; display: none; }
-    .note { text-align: center; color: var(--muted); font-size: 11px; margin-top: 35px; line-height: 1.7; }
+    .search-box {
+      max-width: 960px;
+      margin: 0 auto 10px;
+    }
 
-    .cartbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; background: #1e1812f5; border-top: 1px solid var(--line); padding: 11px 16px calc(11px + env(safe-area-inset-bottom)); display: none; justify-content: center; }
-    .cartbar.visible { display: flex; }
-    .cartbar > button { width: min(100%, 680px); border: 1px solid #e4b76e; border-radius: 13px; background: linear-gradient(110deg, #d8a45b, #edc37f); color: #21170d; font-weight: 900; padding: 14px; font-size: 14px; cursor: pointer; }
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
 
-    .modal { display: none; position: fixed; inset: 0; background: #000b; z-index: 20; align-items: flex-end; justify-content: center; }
-    .modal.open { display: flex; }
-    .sheet { background: #211b15; border: 1px solid var(--line); border-radius: 20px 20px 0 0; width: min(100%, 680px); max-height: 86vh; overflow: auto; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); }
-    .sheet h2 { font: 500 25px Georgia, serif; margin: 0 0 15px; }
-    .close { float: right; background: transparent; border: 1px solid var(--line); color: var(--cream); border-radius: 20px; padding: 7px 13px; cursor: pointer; }
-    .cartline { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
-    .field { width: 100%; background: #17130f; border: 1px solid var(--line); border-radius: 12px; padding: 13px; color: var(--cream); font-size: 15px; margin: 7px 0 14px; }
-    .total { display: flex; justify-content: space-between; margin: 16px 0; font-weight: 900; color: var(--gold); }
-    .send { width: 100%; border: 0; border-radius: 13px; background: var(--gold); color: #21170d; font-weight: 900; padding: 14px; font-size: 15px; cursor: pointer; }
+    .search-box input:focus {
+      border-color: var(--gold);
+    }
 
-    /* مودال الـ 3D / AR الحقيقي */
-    #ar3dModal {
+    .tabs {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
       display: none;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+      background: var(--gold);
+      color: #14100c;
+      border-color: var(--gold);
+    }
+
+    main {
+      max-width: 960px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.16), rgba(30, 24, 18, 0.95));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .hero-card h2 {
+      font-size: 18px;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .hero-card p {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 560px;
+    }
+
+    .category-section {
+      margin-bottom: 28px;
+    }
+
+    .category-title {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .item-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .item-price {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: 0.2s;
+    }
+
+    .btn-3d {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .btn-3d:hover {
+      background: var(--gold);
+      color: #14100c;
+    }
+
+    .btn-ar {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .btn-ar:hover {
+      border-color: var(--gold);
+    }
+
+    /* Modal 3D / AR */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: #120e0b;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
       z-index: 50;
-      flex-direction: column;
     }
-    #ar3dModal.open { display: flex; }
 
-    .ar3d-top {
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--gold);
+      border-radius: 20px;
+      padding: 18px;
+      position: relative;
+    }
+
+    .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 18px;
-      background: #1b1510;
-      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px;
     }
 
-    model-viewer {
-      width: 100%;
-      flex: 1;
-      background: radial-gradient(circle at 50% 45%, #3a291a 0%, #14100c 75%);
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold);
     }
 
-    .ar-launch-btn {
-      background: var(--gold);
-      color: #21170d;
-      border: 0;
-      border-radius: 999px;
-      padding: 10px 18px;
-      font-weight: 800;
-      font-size: 13px;
+    .close-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 10px;
       cursor: pointer;
     }
 
-    /* Dashboard */
-    .dash-card { background: linear-gradient(160deg, #2a2118, #1e1812); border: 1px solid #4a3827; border-radius: 16px; padding: 16px; margin-top: 12px; }
-    .dash-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 10px; }
-    .status-pill { padding: 3px 9px; border-radius: 12px; font-size: 11px; font-weight: 700; }
-    .status-pending { background: rgba(243, 156, 18, 0.2); color: var(--warning); }
-    .status-done { background: rgba(46, 204, 113, 0.2); color: var(--success); }
-    .btn-sm { border: 0; border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .stage {
+      height: 250px;
+      border-radius: 14px;
+      background: #0c0a08;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      perspective: 800px;
+      touch-action: none;
+      margin-bottom: 12px;
+    }
 
-    @media (max-width: 820px) { .items { grid-template-columns: repeat(2, minmax(0, 1fr)); } .photo-wrap { height: 175px; } }
-    @media (max-width: 520px) {
-      .wrap { padding: 14px 12px 110px; }
-      .items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .photo-wrap { height: 132px; }
-      .item h3 { font-size: 13px; }
-      .item p { font-size: 10px; min-height: 28px; }
-      .price { font-size: 12px; padding: 6px 8px; min-height: 29px; }
-      .add { font-size: 10px; padding: 8px 10px; }
+    video#ar-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .preview-3d {
+      position: relative;
+      z-index: 2;
+      width: 150px;
+      height: 150px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #3b2d1f, #1a140e);
+      border: 2px solid var(--gold);
+      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      transform-style: preserve-3d;
+      transition: transform 0.08s linear;
+    }
+
+    .preview-3d .emoji {
+      font-size: 42px;
+      margin-bottom: 6px;
+    }
+
+    .preview-3d .label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .stage-hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="topbar">
-      <div class="brand-mini">CAFFEINE</div>
-      <div class="nav-switch">
-        <button class="nav-btn active" id="btnMenuView" onclick="switchView('menu')">Menu</button>
-        <button class="nav-btn" id="btnDashView" onclick="switchView('dashboard')">
-          Dashboard <span class="badge-count" id="pendingBadge">0</span>
-        </button>
+  <header>
+    <div class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">☕</div>
+        <div>
+          <h1>Nos Spécialités</h1>
+          <p>Menu Digital • Aperçu 3D &amp; AR</p>
+        </div>
       </div>
     </div>
 
-    <div id="menuView">
-      <header>
-        <div class="mark">☕</div>
-        <div class="eyebrow">Coffee · Drinks · Moments</div>
-        <h1>CAFFEINE</h1>
-        <div class="subtitle">NOTRE MENU</div>
-        <p class="intro">Découvrez nos boissons et plats. Visualisez en 3D / AR sur votre table et envoyez votre commande directement au Dashboard.</p>
-      </header>
-
-      <div class="toolbar">
-        <input class="search" id="search" type="search" placeholder="Rechercher un produit…">
-        <nav class="tabs" id="tabs">
-          <button class="active" data-cat="all">Tout</button>
-          <button data-cat="Cafés">Cafés</button>
-          <button data-cat="Boissons froides">Boissons froides</button>
-          <button data-cat="Thés">Thés</button>
-          <button data-cat="Milkshakes">Milkshakes</button>
-          <button data-cat="Crêpes">Crêpes</button>
-        </nav>
-      </div>
-
-      <main id="menu"></main>
-      <div class="empty" id="empty">Aucun résultat trouvé.</div>
-      <footer class="note">CAFFEINE · Merci de votre visite<br>Prix en dinars tunisiens (DT).</footer>
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="Rechercher un article (ex. Mojito, Crêpe, Café crème...)" />
     </div>
 
-    <div id="dashboardView" style="display:none; padding-top:16px;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="font:500 24px Georgia,serif; margin:0;">Commandes en direct</h2>
-        <span style="font-size:12px; color:var(--success);">● Firebase Live</span>
-      </div>
-      <div id="ordersList"></div>
-    </div>
-  </div>
+    <div class="tabs" id="categoryTabs"></div>
+  </header>
 
-  <div class="cartbar" id="cartbar">
-    <button id="openCart">🛒 Voir le panier · <span id="cartCount">0</span> article(s) · <span id="cartTotal">0.00 DT</span></button>
-  </div>
-
-  <div class="modal" id="cartModal">
-    <div class="sheet">
-      <button class="close" id="closeCart">Fermer ✕</button>
-      <h2>Votre commande</h2>
-      <div id="cartLines"></div>
-      <label for="tableNo">Numéro de table</label>
-      <input class="field" id="tableNo" type="text" inputmode="numeric" placeholder="Exemple : 5">
-      <div class="total"><span>Total</span><span id="modalTotal">0.00 DT</span></div>
-      <button class="send" id="sendOrder">Envoyer la commande au Dashboard</button>
-    </div>
-  </div>
-
-  <!-- عارض المجسّم 3D + AR على الطاولة -->
-  <div id="ar3dModal">
-    <div class="ar3d-top">
+  <main>
+    <section class="hero-card">
       <div>
-        <strong id="ar3dTitle" style="color:var(--gold);">Produit 3D</strong>
-        <div style="font-size:11px; color:var(--muted);">Tournez en 3D ou cliquez « Voir sur la table (AR) »</div>
+        <h2>Carte &amp; Aperçu interactif 3D / AR</h2>
+        <p>
+          Faites glisser pour tourner l'aperçu 3D ou testez la vue caméra AR sur mobile. Les articles marqués
+          <em>[À vérifier]</em> correspondent aux zones peu lisibles ou raturées sur la photo du cahier.
+        </p>
       </div>
-      <button class="btn-sm" style="background:var(--red); color:#fff;" onclick="closeAR3D()">Fermer ✕</button>
-    </div>
+    </section>
 
-    <model-viewer
-      id="mvViewer"
-      src=""
-      alt="Modèle 3D du produit"
-      ar
-      ar-modes="webxr scene-viewer quick-look"
-      ar-scale="auto"
-      camera-controls
-      auto-rotate
-      shadow-intensity="1.2"
-      exposure="1"
-    >
-      <button slot="ar-button" class="ar-launch-btn" style="position:absolute; bottom:24px; left:50%; transform:translateX(-50%);">
-        📷 Placer sur la table (AR)
-      </button>
-    </model-viewer>
+    <div id="menuContainer"></div>
+  </main>
+
+  <div class="modal-backdrop" id="viewerModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modalTitle">Article</div>
+          <div class="item-note" id="modalPrice"></div>
+        </div>
+        <button class="close-btn" id="closeModalBtn">Fermer</button>
+      </div>
+
+      <div class="stage" id="stage3d">
+        <video id="ar-video" autoplay playsinline muted></video>
+        <div class="preview-3d" id="previewBox">
+          <div class="emoji" id="modalEmoji">☕</div>
+          <div class="label" id="modalLabel">3D Preview</div>
+        </div>
+      </div>
+
+      <div class="card-actions" style="margin-bottom: 8px;">
+        <button class="btn btn-3d" id="mode3dBtn">Vue 3D (Glisser)</button>
+        <button class="btn btn-ar" id="modeArBtn">Caméra AR</button>
+      </div>
+      <p class="stage-hint" id="stageHint">Glissez sur le bloc pour le faire pivoter en 3D.</p>
+    </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore, collection, addDoc, onSnapshot, query, orderBy,
-      doc, updateDoc, deleteDoc, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "VOTRE_API_KEY",
-      authDomain: "VOTRE_PROJET.firebaseapp.com",
-      projectId: "VOTRE_PROJET_ID",
-      storageBucket: "VOTRE_PROJET.appspot.com",
-      messagingSenderId: "000000000000",
-      appId: "1:000000000000:web:000000000000"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const ordersCol = collection(db, "orders");
-
-    // حط في model3d رابط ملف .glb ثلاثي الأبعاد لكل منتج (مثلاً من Sketchfab أو Blender)
-    const products = [
+  <script>
+    const MENU_DATA = [
       {
-        id: 1,
-        cat: "Cafés",
-        name: "Espresso",
-        desc: "Café court et intense",
-        price: 2.5,
-        img: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=600&q=80",
-        model3d: "https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+        category: "Jus",
+        emoji: "🥤",
+        items: [
+          { name: "Citron", price: "3,400" },
+          { name: "Orange", price: "3,400" },
+          { name: "Fraise", price: "5000" },
+          { name: "Kiwi banane", price: "7000" },
+          { name: "Lait de poule", price: "7000" }
+        ]
       },
       {
-        id: 2,
-        cat: "Cafés",
-        name: "Cappuccino",
-        desc: "Espresso, lait chaud et mousse",
-        price: 4.5,
-        img: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=600&q=80",
-        model3d: ""
+        category: "Ice Coffee",
+        emoji: "🧊",
+        items: [
+          { name: "American", price: "4000" },
+          { name: "Macchiato", price: "5000" },
+          { name: "Macchiato caramel", price: "6000" }
+        ]
       },
       {
-        id: 3,
-        cat: "Boissons froides",
-        name: "Citronnade",
-        desc: "Fraîche et acidulée",
-        price: 4.0,
-        img: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80",
-        model3d: ""
+        category: "Thé",
+        emoji: "🍵",
+        items: [
+          { name: "Thé", price: "2900" },
+          { name: "Café", price: "2500", note: "Exp : 2500" },
+          { name: "Amande", price: "3900" },
+          { name: "Américain", price: "3000" },
+          { name: "Baglaoua", price: "6000" }
+        ]
       },
       {
-        id: 4,
-        cat: "Thés",
-        name: "Thé aux amandes",
-        desc: "Thé traditionnel aux amandes",
-        price: 5.0,
-        img: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=600&q=80",
-        model3d: ""
+        category: "Café / Chaud",
+        emoji: "☕",
+        items: [
+          { name: "Cappuccino", price: "2700" },
+          { name: "Spécial", price: "3500" },
+          { name: "Café crème", price: "3000" },
+          { name: "Nescafé", price: "2900" },
+          { name: "Cappuccino", price: "3000", note: "2e ligne cappuccino sur le cahier" },
+          { name: "Chocolat chaud", price: "5000" }
+        ]
       },
       {
-        id: 5,
-        cat: "Milkshakes",
-        name: "Milkshake chocolat",
-        desc: "Lait frappé au chocolat",
-        price: 7.0,
-        img: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80",
-        model3d: ""
+        category: "Mojito",
+        emoji: "🍹",
+        items: [
+          { name: "Virgin", price: "4000" },
+          { name: "Strawberry", price: "5000" },
+          { name: "Blueberry", price: "5000" },
+          { name: "Piña colada", price: "7000" },
+          { name: "Fruits des bois", price: "À vérifier", note: "Raturé / peu lisible sur le cahier [À vérifier]" }
+        ]
       },
       {
-        id: 6,
-        cat: "Crêpes",
-        name: "Crêpe chocolat",
-        desc: "Crêpe dorée au chocolat fondant",
-        price: 6.5,
-        img: "https://images.unsplash.com/photo-1519676867240-f03562e64548?auto=format&fit=crop&w=600&q=80",
-        model3d: ""
+        category: "Boisson",
+        emoji: "💧",
+        items: [
+          { name: "Eau 1L", price: "2000" },
+          { name: "Canette", price: "3000" }
+        ]
+      },
+      {
+        category: "Crêpe",
+        emoji: "🥞",
+        items: [
+          { name: "Fromage", price: "5000" },
+          { name: "Thon fromage", price: "7000" },
+          { name: "Salé", price: "5000" },
+          { name: "Salé fruits de mer", price: "8000" },
+          { name: "Nutella", price: "8000" },
+          { name: "Nutella fruits secs", price: "À vérifier", note: "Mention 'Nutella fruits secs / Noisette / Choco / Pistache' [À vérifier]" },
+          { name: "Pistache", price: "À vérifier", note: "À confirmer sur le cahier [À vérifier]" }
+        ]
+      },
+      {
+        category: "Arôme",
+        emoji: "✨",
+        items: [
+          { name: "Vanille", price: "5000" },
+          { name: "Noisette", price: "5000 DT" },
+          { name: "Caramel", price: "5000 DT" },
+          { name: "Bol concentré", price: "1000 DT", note: "Écriture 'Boit concentré 1000 DT' [À vérifier]" },
+          { name: "Dose menthe", price: "1000 DT", note: "À confirmer sur le cahier [À vérifier]" }
+        ]
       }
     ];
 
-    const menuEl = document.getElementById("menu");
-    const searchEl = document.getElementById("search");
-    const emptyEl = document.getElementById("empty");
-    let category = "all";
-    let cart = {};
+    let activeCategory = "Tout";
+    let searchQuery = "";
+    let arStream = null;
+    let rotX = 0;
+    let rotY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
 
-    function fmtPrice(v) { return `${Number(v || 0).toFixed(2)} DT`; }
+    const tabsEl = document.getElementById("categoryTabs");
+    const menuContainerEl = document.getElementById("menuContainer");
+    const searchInputEl = document.getElementById("searchInput");
+    const modalEl = document.getElementById("viewerModal");
+    const modalTitleEl = document.getElementById("modalTitle");
+    const modalPriceEl = document.getElementById("modalPrice");
+    const modalEmojiEl = document.getElementById("modalEmoji");
+    const modalLabelEl = document.getElementById("modalLabel");
+    const previewBoxEl = document.getElementById("previewBox");
+    const stageHintEl = document.getElementById("stageHint");
+    const arVideoEl = document.getElementById("ar-video");
 
-    window.switchView = (view) => {
-      document.getElementById("menuView").style.display = view === "menu" ? "block" : "none";
-      document.getElementById("dashboardView").style.display = view === "dashboard" ? "block" : "none";
-      document.getElementById("btnMenuView").classList.toggle("active", view === "menu");
-      document.getElementById("btnDashView").classList.toggle("active", view === "dashboard");
-    };
+    function renderTabs() {
+      const categories = ["Tout", ...MENU_DATA.map((c) => c.category)];
+      tabsEl.innerHTML = "";
+      categories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (cat === activeCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          activeCategory = cat;
+          renderTabs();
+          renderMenu();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
 
     function renderMenu() {
-      const q = searchEl.value.trim().toLowerCase();
-      const filtered = products.filter(p =>
-        (category === "all" || p.cat === category) &&
-        (`${p.name} ${p.desc} ${p.cat}`).toLowerCase().includes(q)
-      );
+      menuContainerEl.innerHTML = "";
+      const q = searchQuery.trim().toLowerCase();
 
-      menuEl.innerHTML = "";
-      const cats = [...new Set(filtered.map(p => p.cat))];
+      MENU_DATA.forEach((catGroup) => {
+        if (activeCategory !== "Tout" && catGroup.category !== activeCategory) return;
 
-      cats.forEach(cat => {
-        const sec = document.createElement("section");
-        sec.className = "section";
+        const filteredItems = catGroup.items.filter(
+          (item) =>
+            !q ||
+            item.name.toLowerCase().includes(q) ||
+            catGroup.category.toLowerCase().includes(q) ||
+            (item.note && item.note.toLowerCase().includes(q))
+        );
 
-        const head = document.createElement("div");
-        head.className = "section-head";
-        const h2 = document.createElement("h2");
-        h2.textContent = cat;
-        const cnt = document.createElement("span");
-        cnt.className = "count";
-        const catItems = filtered.filter(p => p.cat === cat);
-        cnt.textContent = `${catItems.length}`;
-        head.append(h2, cnt);
-        sec.appendChild(head);
+        if (filteredItems.length === 0) return;
+
+        const section = document.createElement("section");
+        section.className = "category-section";
+
+        const title = document.createElement("h2");
+        title.className = "category-title";
+        title.textContent = `${catGroup.emoji} ${catGroup.category}`;
+        section.appendChild(title);
 
         const grid = document.createElement("div");
-        grid.className = "items";
+        grid.className = "grid";
 
-        catItems.forEach(p => {
+        filteredItems.forEach((item) => {
           const card = document.createElement("article");
-          card.className = "item";
+          card.className = "card";
 
-          const photoWrap = document.createElement("div");
-          photoWrap.className = "photo-wrap";
+          const priceDisplay = item.price === "À vérifier" ? "À vérifier" : `${item.price}`;
 
-          const img = document.createElement("img");
-          img.className = "photo";
-          img.src = p.img || "";
-          img.alt = p.name;
-          img.onerror = () => photoWrap.classList.add("failed");
+          card.innerHTML = `
+            <div class="card-top">
+              <div>
+                <div class="item-name">${item.name}</div>
+                ${item.note ? `<div class="item-note">${item.note}</div>` : ""}
+              </div>
+              <div class="item-price">${priceDisplay}</div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-3d" data-mode="3d">Voir en 3D</button>
+              <button class="btn btn-ar" data-mode="ar">Mode AR</button>
+            </div>
+          `;
 
-          const fallback = document.createElement("div");
-          fallback.className = "photo-fallback";
-          fallback.textContent = "☕";
+          card.querySelector('[data-mode="3d"]').addEventListener("click", () => {
+            openViewer(item, catGroup.emoji, "3d");
+          });
+          card.querySelector('[data-mode="ar"]').addEventListener("click", () => {
+            openViewer(item, catGroup.emoji, "ar");
+          });
 
-          const arBtn = document.createElement("button");
-          arBtn.className = "ar-badge";
-          arBtn.textContent = "Voir en AR";
-          arBtn.onclick = () => openAR3D(p.id);
-
-          photoWrap.append(img, fallback, arBtn);
-
-          const body = document.createElement("div");
-          body.className = "item-content";
-          const title = document.createElement("h3");
-          title.textContent = p.name;
-          const desc = document.createElement("p");
-          desc.textContent = p.desc;
-          body.append(title, desc);
-
-          const priceRow = document.createElement("div");
-          priceRow.className = "price-row";
-
-          const priceBox = document.createElement("div");
-          priceBox.className = "price";
-          priceBox.innerHTML = `${Number(p.price).toFixed(2)}<span class="currency">DT</span>`;
-
-          const qty = cart[p.id] || 0;
-          const actionArea = document.createElement("div");
-          if (qty === 0) {
-            const addBtn = document.createElement("button");
-            addBtn.className = "add";
-            addBtn.textContent = "+ Ajouter";
-            addBtn.onclick = () => updateQty(p.id, 1);
-            actionArea.appendChild(addBtn);
-          } else {
-            const qBox = document.createElement("div");
-            qBox.className = "qty";
-            qBox.innerHTML = `<button onclick="updateQty(${p.id}, -1)">-</button><span>${qty}</span><button onclick="updateQty(${p.id}, 1)">+</button>`;
-            actionArea.appendChild(qBox);
-          }
-
-          priceRow.append(priceBox, actionArea);
-          card.append(photoWrap, body, priceRow);
           grid.appendChild(card);
         });
 
-        sec.appendChild(grid);
-        menuEl.appendChild(sec);
+        section.appendChild(grid);
+        menuContainerEl.appendChild(section);
       });
-
-      emptyEl.style.display = filtered.length ? "none" : "block";
     }
 
-    document.getElementById("tabs").addEventListener("click", e => {
-      const btn = e.target.closest("button[data-cat]");
-      if (!btn) return;
-      category = btn.dataset.cat;
-      document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b === btn));
-      renderMenu();
-    });
+    function openViewer(item, emoji, mode) {
+      rotX = 0;
+      rotY = 0;
+      updateTransform();
+      modalTitleEl.textContent = item.name;
+      modalPriceEl.textContent = item.price === "À vérifier" ? "Prix à vérifier" : `Prix : ${item.price}`;
+      modalEmojiEl.textContent = emoji;
+      modalLabelEl.textContent = item.name;
+      modalEl.classList.add("open");
+      modalEl.setAttribute("aria-hidden", "false");
 
-    searchEl.addEventListener("input", renderMenu);
-
-    window.updateQty = (id, delta) => {
-      cart[id] = (cart[id] || 0) + delta;
-      if (cart[id] <= 0) delete cart[id];
-      syncCartBar();
-      renderMenu();
-      if (document.getElementById("cartModal").classList.contains("open")) renderCartLines();
-    };
-
-    function syncCartBar() {
-      let count = 0, total = 0;
-      for (const [id, q] of Object.entries(cart)) {
-        const p = products.find(item => item.id == id);
-        if (p) { count += q; total += Number(p.price || 0) * q; }
+      if (mode === "ar") {
+        enableArMode();
+      } else {
+        enable3dMode();
       }
-      document.getElementById("cartCount").textContent = count;
-      document.getElementById("cartTotal").textContent = fmtPrice(total);
-      document.getElementById("cartbar").classList.toggle("visible", count > 0);
-      if (count === 0) document.getElementById("cartModal").classList.remove("open");
     }
 
-    function renderCartLines() {
-      const box = document.getElementById("cartLines");
-      box.innerHTML = "";
-      let total = 0;
-      for (const [id, q] of Object.entries(cart)) {
-        const p = products.find(item => item.id == id);
-        if (!p) continue;
-        const sub = Number(p.price || 0) * q;
-        total += sub;
-        box.innerHTML += `<div class="cartline"><div><strong>${p.name}</strong> × ${q}</div><div>${fmtPrice(sub)}</div></div>`;
-      }
-      document.getElementById("modalTotal").textContent = fmtPrice(total);
+    function enable3dMode() {
+      stopCamera();
+      arVideoEl.style.display = "none";
+      stageHintEl.textContent = "Glissez sur le bloc pour le faire pivoter en 3D.";
     }
 
-    document.getElementById("openCart").onclick = () => { renderCartLines(); document.getElementById("cartModal").classList.add("open"); };
-    document.getElementById("closeCart").onclick = () => document.getElementById("cartModal").classList.remove("open");
-
-    document.getElementById("sendOrder").onclick = async () => {
-      const table = document.getElementById("tableNo").value.trim() || "Comptoir";
-      const items = [];
-      let total = 0;
-      for (const [id, q] of Object.entries(cart)) {
-        const p = products.find(item => item.id == id);
-        if (p) { const sub = Number(p.price || 0) * q; items.push({ name: p.name, qty: q, subtotal: sub }); total += sub; }
-      }
-      if (!items.length) return;
-
-      const sendBtn = document.getElementById("sendOrder");
-      sendBtn.disabled = true;
-      sendBtn.textContent = "Envoi...";
-      try {
-        await addDoc(ordersCol, {
-          table: `Table ${table}`,
-          items,
-          total,
-          status: "pending",
-          time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
-          createdAt: serverTimestamp()
-        });
-        cart = {};
-        document.getElementById("tableNo").value = "";
-        syncCartBar();
-        renderMenu();
-        document.getElementById("cartModal").classList.remove("open");
-        alert("Commande envoyée au Dashboard !");
-      } catch (err) {
-        alert("Vérifiez firebaseConfig.");
-        console.error(err);
-      } finally {
-        sendBtn.disabled = false;
-        sendBtn.textContent = "Envoyer la commande au Dashboard";
-      }
-    };
-
-    const qOrders = query(ordersCol, orderBy("createdAt", "desc"));
-    onSnapshot(qOrders, (snap) => {
-      const list = document.getElementById("ordersList");
-      let pending = 0, html = "";
-      snap.forEach((docSnap) => {
-        const o = docSnap.data();
-        const id = docSnap.id;
-        if (o.status === "pending") pending++;
-        html += `
-          <div class="dash-card">
-            <div class="dash-head">
-              <div><strong>${o.table}</strong> <span style="color:var(--muted); font-size:12px;">${o.time || ""}</span></div>
-              <span class="status-pill ${o.status === "pending" ? "status-pending" : "status-done"}">${o.status === "pending" ? "En attente" : "Prête"}</span>
-            </div>
-            <div style="font-size:13px; line-height:1.6;">${(o.items || []).map(i => `• ${i.qty}× ${i.name} (${fmtPrice(i.subtotal)})`).join("<br>")}</div>
-            <div style="margin-top:10px; font-weight:800; color:var(--gold);">Total : ${fmtPrice(o.total)}</div>
-            <div style="display:flex; gap:8px; margin-top:10px;">
-              ${o.status === "pending" ? `<button class="btn-sm" style="background:var(--success); color:#000;" onclick="markDone('${id}')">Prête</button>` : ""}
-              <button class="btn-sm" style="background:#3a2f24; color:var(--cream);" onclick="delOrder('${id}')">Supprimer</button>
-            </div>
-          </div>
-        `;
-      });
-      list.innerHTML = html || `<p style="color:var(--muted);">Aucune commande pour le moment.</p>`;
-      document.getElementById("pendingBadge").textContent = pending;
-    });
-
-    window.markDone = async (id) => updateDoc(doc(db, "orders", id), { status: "done" });
-    window.delOrder = async (id) => deleteDoc(doc(db, "orders", id));
-
-    window.openAR3D = (productId) => {
-      const p = products.find(item => item.id === productId);
-      if (!p) return;
-      if (!p.model3d) {
-        alert(`Pas encore de fichier 3D (.glb) pour "${p.name}". Ajoutez son lien .glb dans model3d.`);
+    async function enableArMode() {
+      stageHintEl.textContent = "Activation de la caméra AR...";
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        stageHintEl.textContent = "Caméra non supportée sur ce navigateur — aperçu 3D actif.";
         return;
       }
-      document.getElementById("ar3dTitle").textContent = `${p.name} • ${fmtPrice(p.price)}`;
-      document.getElementById("mvViewer").src = p.model3d;
-      document.getElementById("ar3dModal").classList.add("open");
-    };
+      try {
+        arStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        arVideoEl.srcObject = arStream;
+        arVideoEl.style.display = "block";
+        stageHintEl.textContent = "Caméra AR active — déplacez ou faites pivoter l'aperçu.";
+      } catch (err) {
+        stageHintEl.textContent = "Accès caméra refusé ou indisponible — aperçu 3D actif.";
+      }
+    }
 
-    window.closeAR3D = () => {
-      document.getElementById("ar3dModal").classList.remove("open");
-    };
+    function stopCamera() {
+      if (arStream) {
+        arStream.getTracks().forEach((track) => track.stop());
+        arStream = null;
+      }
+    }
 
+    function closeViewer() {
+      stopCamera();
+      arVideoEl.style.display = "none";
+      modalEl.classList.remove("open");
+      modalEl.setAttribute("aria-hidden", "true");
+    }
+
+    function updateTransform() {
+      previewBoxEl.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeViewer);
+    document.getElementById("mode3dBtn").addEventListener("click", enable3dMode);
+    document.getElementById("modeArBtn").addEventListener("click", enableArMode);
+
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeViewer();
+    });
+
+    previewBoxEl.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      previewBoxEl.setPointerCapture(e.pointerId);
+    });
+
+    previewBoxEl.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      rotY += dx * 0.6;
+      rotX -= dy * 0.6;
+      startX = e.clientX;
+      startY = e.clientY;
+      updateTransform();
+    });
+
+    previewBoxEl.addEventListener("pointerup", () => {
+      isDragging = false;
+    });
+
+    searchInputEl.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderMenu();
+    });
+
+    renderTabs();
     renderMenu();
   </script>
 </body>
