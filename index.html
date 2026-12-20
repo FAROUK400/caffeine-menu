@@ -1438,6 +1438,80 @@ model-viewer::part(default-ar-button) {
       .featured-desc { font-size: .62rem; }
     }
 
+  
+    /* ===== Close-match mobile header and spacing from the reference ===== */
+    @media (max-width: 640px) {
+      .topbar { min-height: 58px; border-bottom-color: rgba(212,175,55,.2); }
+      .topbar-inner {
+        min-height: 58px;
+        height: 58px;
+        padding: 8px 14px;
+        position: relative;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+      }
+      .brand-mark { gap: 0; z-index: 2; }
+      .brand-emblem {
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+      .brand-emblem svg { width: 27px; height: 27px; }
+      .brand-title-wrap { display: none; }
+      .topbar-inner::after {
+        content: "NOS SPÉCIALITÉS";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%,-50%);
+        color: #f7f1e8;
+        font-size: 1rem;
+        line-height: 1;
+        font-weight: 800;
+        letter-spacing: .025em;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .mode-switch, .topbar-inner > .icon-pill-btn { display: none !important; }
+      .menu-container { padding-top: 2px; }
+      .hero-heading-row {
+        min-height: 0;
+        height: 0;
+        margin: 0;
+        overflow: visible;
+      }
+      .hero-heading-row > .page-heading { display: none; }
+      .hero-heading-row > .search-row {
+        position: absolute;
+        right: 0;
+        top: -48px;
+        transform: none;
+        width: 36px;
+        z-index: 45;
+      }
+      .search-box { width: 36px; }
+      .search-input { width: 36px; height: 36px; }
+      .category-bar { margin-top: 0; padding-top: 8px; }
+      .featured-banner {
+        min-height: 154px;
+        grid-template-columns: 1.08fr .92fr;
+        align-items: center;
+        background:
+          linear-gradient(90deg,rgba(18,14,11,.94) 0%,rgba(29,22,17,.78) 56%,rgba(18,14,11,.25) 100%),
+          radial-gradient(circle at 82% 50%,rgba(212,175,55,.2),transparent 58%),
+          var(--bg-card);
+      }
+      .featured-visual-stage { height: 118px; }
+      .product-card { min-height: 0; }
+      .product-actions { grid-template-columns: minmax(0,1fr) auto; }
+      .btn-add-cart { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      .btn-3d-mini { font-size: .59rem; }
+      .floating-cart-bar { bottom: 10px; }
+    }
+
   </style>
 </head>
 <body>
