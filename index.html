@@ -1285,6 +1285,159 @@ model-viewer::part(default-ar-button) {
     .hidden {
       display: none !important;
     }
+  
+    /* ===== Refined mobile menu layout inspired by the supplied reference ===== */
+    .menu-container {
+      padding: 18px 14px 100px;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .hero-heading-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      margin-bottom: 7px;
+      flex-wrap: nowrap;
+    }
+    .page-heading {
+      text-align: center;
+      font-size: clamp(1.05rem, 4vw, 1.35rem);
+      letter-spacing: .025em;
+      line-height: 1.2;
+    }
+    .franco-pill { display: none !important; }
+    .search-row {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      width: 38px;
+      margin: 0;
+    }
+    .search-box { width: 38px; margin-left: auto; }
+    .search-icon { left: 11px; z-index: 2; }
+    .search-input {
+      width: 38px;
+      height: 38px;
+      padding: 0 8px 0 36px;
+      border-radius: 50%;
+      background: rgba(29,22,17,.96);
+      cursor: pointer;
+      color: transparent;
+      transition: width .22s ease, border-radius .22s ease, color .22s ease;
+    }
+    .search-input:focus {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: min(245px, calc(100vw - 48px));
+      border-radius: 22px;
+      color: var(--text-main);
+      cursor: text;
+      padding-left: 36px;
+    }
+    .search-input::placeholder { color: transparent; }
+    .search-input:focus::placeholder { color: var(--text-muted); }
+    .clear-search-btn { z-index: 3; }
+    .category-bar {
+      gap: 18px;
+      padding: 8px 1px 13px;
+      margin: 0 0 8px;
+      border-bottom: 1px solid rgba(212,175,55,.23);
+      scroll-snap-type: x proximity;
+    }
+    .cat-pill {
+      flex: 0 0 auto;
+      padding: 5px 1px 8px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      font-size: .68rem;
+      font-weight: 600;
+      letter-spacing: .025em;
+      color: #cbbba6;
+      scroll-snap-align: start;
+    }
+    .cat-pill:hover {
+      color: var(--gold-bright);
+      background: transparent;
+    }
+    .cat-pill.active {
+      color: var(--gold-bright);
+      background: transparent;
+      border-bottom-color: var(--gold-bright);
+      box-shadow: none;
+    }
+    .featured-banner {
+      grid-template-columns: minmax(0,1.05fr) minmax(105px,.9fr);
+      gap: 9px;
+      min-height: 148px;
+      padding: 13px;
+      margin: 2px 0 16px;
+      border-radius: 15px;
+    }
+    .featured-title { font-size: .93rem; line-height: 1.2; }
+    .featured-desc { font-size: .68rem; line-height: 1.4; margin-bottom: 8px; }
+    .featured-tag { font-size: .56rem; padding: 3px 7px; margin-bottom: 6px; }
+    .featured-visual-stage { height: 112px; min-width: 0; }
+    .btn-ar-outline { padding: 7px 9px; font-size: .68rem; }
+    .category-section { margin-bottom: 12px; }
+    .section-header { display: none; }
+    .products-grid {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 10px;
+    }
+    .product-card {
+      min-width: 0;
+      padding: 9px;
+      gap: 7px;
+      border-radius: 13px;
+      background: linear-gradient(155deg,rgba(53,41,30,.96),rgba(30,23,18,.98));
+      border-color: rgba(212,175,55,.2);
+      box-shadow: 0 7px 18px rgba(0,0,0,.28);
+    }
+    .product-thumb-wrap {
+      height: clamp(112px, 31vw, 156px);
+      border-radius: 10px;
+      background: radial-gradient(circle at center,#493522,#17110d 76%);
+      border: 0;
+    }
+    .product-photo-img { object-fit: contain; padding: 4px; }
+    .product-name { font-size: .78rem; line-height: 1.25; margin-top: 6px; }
+    .product-sub { font-size: .65rem; }
+    .product-desc {
+      font-size: .64rem;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .product-price-row { margin-top: 5px; }
+    .product-price { font-size: .75rem; }
+    .product-actions { gap: 5px; flex-wrap: wrap; }
+    .btn-add-cart, .btn-3d-mini {
+      padding: 6px 7px;
+      font-size: .61rem;
+      border-radius: 9px;
+    }
+    .ar-corner-badge { font-size: .53rem; padding: 2px 5px; }
+    @media (min-width: 700px) {
+      .menu-container { padding-left: 24px; padding-right: 24px; }
+      .products-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+      .product-thumb-wrap { height: 175px; }
+    }
+    @media (max-width: 360px) {
+      .category-bar { gap: 13px; }
+      .cat-pill { font-size: .62rem; }
+      .featured-banner { padding: 10px; grid-template-columns: 1fr .82fr; }
+      .featured-desc { font-size: .62rem; }
+    }
+
   </style>
 </head>
 <body>
@@ -1334,23 +1487,21 @@ model-viewer::part(default-ar-button) {
     <main id="menuView" class="menu-container">
       <div class="hero-heading-row">
         <h1 class="page-heading">NOS SPÉCIALITÉS</h1>
-        <span class="franco-pill">Ahla bik • Menu &amp; Real-Life AR</span>
-      </div>
-
-      <div class="search-row">
-        <div class="search-box">
-          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="11" cy="11" r="8"/>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-          <input
-            id="searchInput"
-            class="search-input"
-            type="search"
-            placeholder="Rechercher un café, crêpe, mojito, jus..."
-            oninput="handleSearchChange(this.value)"
-          />
-          <button id="clearSearchBtn" class="clear-search-btn hidden" onclick="clearSearch()" title="Effacer">✕</button>
+        <div class="search-row">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              id="searchInput"
+              class="search-input"
+              type="search"
+              placeholder="Rechercher un café, crêpe, mojito, jus..."
+              oninput="handleSearchChange(this.value)"
+            />
+            <button id="clearSearchBtn" class="clear-search-btn hidden" onclick="clearSearch()" title="Effacer">✕</button>
+          </div>
         </div>
       </div>
 
