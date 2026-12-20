@@ -2842,7 +2842,11 @@ body { background:#120e0b; color:#f7f1e8; }
         .join("");
     }
 
-    function submitTableOrder() {
+    // Supabase public project settings. Never place a service-role/secret key in this file.
+    const SUPABASE_URL = "https://bjdqiiplmndzqyunkzwy.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_8EkdIJeg-ox-4wOh-Cf69g_J6PadXW6";
+
+    async function submitTableOrder() {
       const { count, total } = getCartTotals();
       if (count === 0) {
         showToast("Ajoutez au moins un article avant de commander.");
@@ -2851,28 +2855,66 @@ body { background:#120e0b; color:#f7f1e8; }
 
       const tableVal = (document.getElementById("orderTableInput").value || state.settings.defaultTable || "Table").trim();
       const noteVal = (document.getElementById("orderNoteInput").value || "").trim();
+      const orderItems = state.cart.map((item) => ({
+        id: item.id,
+        name: item.name,
+        quantity: item.qty,
+        unit_price_millimes: Number(item.price)
+      }));
 
-      const newOrder = {
-        id: `CMD-${Math.floor(1050 + Math.random() * 8900)}`,
-        table: tableVal,
-        itemsCount: count,
-        total,
-        note: noteVal || "Standard",
-        time: "À l'instant"
+      const payload = {
+        table_number: tableVal,
+        items: orderItems,
+        total: Number((total / 1000).toFixed(3)),
+        status: "new"
       };
 
-      state.orders.unshift(newOrder);
-      state.cart = [];
-      persistOrders();
-      persistCart();
-      updateCartUI();
-      renderCartDrawerItems();
-      document.getElementById("orderNoteInput").value = "";
-      closeCartDrawer();
-      showToast(`Commande envoyée (${tableVal}) • Total: ${formatPriceDT(total)}`);
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify(payload)
+        });
 
-      if (state.activeView === "admin") {
-        renderAdminDashboard();
+        if (!response.ok) {
+          const details = await response.text();
+          console.error("Supabase order error:", response.status, details);
+          showToast("Échec de l'envoi. Vérifiez la connexion puis réessayez.");
+          return;
+        }
+
+        const savedRows = await response.json();
+        const saved = savedRows && savedRows[0] ? savedRows[0] : null;
+        const newOrder = {
+          id: saved?.id || `CMD-${Math.floor(1050 + Math.random() * 8900)}`,
+          table: tableVal,
+          itemsCount: count,
+          total,
+          note: noteVal || "Standard",
+          time: "À l'instant"
+        };
+
+        state.orders.unshift(newOrder);
+        state.cart = [];
+        persistOrders();
+        persistCart();
+        updateCartUI();
+        renderCartDrawerItems();
+        document.getElementById("orderNoteInput").value = "";
+        closeCartDrawer();
+        showToast(`Commande envoyée (${tableVal}) • Total: ${formatPriceDT(total)}`);
+
+        if (state.activeView === "admin") {
+          renderAdminDashboard();
+        }
+      } catch (err) {
+        console.error("Supabase connection error:", err);
+        showToast("Connexion impossible. Vérifiez Internet puis réessayez.");
       }
     }
 
