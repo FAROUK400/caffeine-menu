@@ -2219,26 +2219,32 @@ model-viewer::part(default-ar-button) {
       return REAL_LIFE_PHOTOS.coffee;
     }
 
+    // Free CC0 3D assets selected by product family. Every article receives an AR model.
     const AR_3D_MODELS = {
       espresso: "https://www.innerscene.com/api/library/espresso-cup-and-saucer-c0da3e34/download",
       juice: "https://cdn.mint.gg/owned-artifacts/46c0362ce66aeaf50ff0b4391ce84048f0c4e1ccdaaa1c1305a23cc6436ec857",
+      icedCoffee: "https://mint.gg/examples/library-imports/iced-coffee-frappe.glb",
+      crepe: "https://cdn.mint.gg/owned-artifacts/323a002addaff1ed478561ab30caa1b8c7db25ee8b47d4d64c944a3e32dc01f2",
       croissant: "https://tevy.dev/models/croissant/v1/lod0.glb"
     };
 
     function getCulinaryModelForItem(item) {
       const name = String(item?.name || "").toLowerCase();
-      if (name.includes("croissant")) return { src: AR_3D_MODELS.croissant, scale: "1 1 1" };
-      if (item?.visualType === "juice" || name.includes("jus") || name.includes("citronnade") || name.includes("orange")) {
+      const category = String(item?.category || "").toLowerCase();
+      if (name.includes("croissant") || name.includes("baglewa") || name.includes("baklawa")) {
+        return { src: AR_3D_MODELS.croissant, scale: "0.32 0.32 0.32" };
+      }
+      if (category.includes("crêpe") || category.includes("crepe") || item?.visualType === "crepe") {
+        return { src: AR_3D_MODELS.crepe, scale: "0.38 0.38 0.38" };
+      }
+      if (item?.visualType === "ice_coffee" || name.includes("ice coffee") || name.includes("glacé")) {
+        return { src: AR_3D_MODELS.icedCoffee, scale: "0.48 0.48 0.48" };
+      }
+      if (item?.visualType === "juice" || name.includes("jus") || name.includes("citronnade") || name.includes("orange") || name.includes("mojito") || name.includes("eau") || name.includes("canette")) {
         return { src: AR_3D_MODELS.juice, scale: "0.08 0.08 0.08" };
       }
-      if (item?.visualType === "coffee" || item?.visualType === "cappuccino" || item?.visualType === "ice_coffee" ||
-          name.includes("espresso") || name.includes("café") || name.includes("coffee") || name.includes("americano") ||
-          name.includes("cappuccino") || name.includes("latte")) {
-        return { src: AR_3D_MODELS.espresso, scale: "1 1 1" };
-      }
-      return null;
+      return { src: AR_3D_MODELS.espresso, scale: "1 1 1" };
     }
-
     function getCulinaryMedia(itemOrType, isStageViewer = false) {
       const item = typeof itemOrType === "string" ? { visualType: itemOrType, name: itemOrType } : itemOrType;
       const photoSrc = getRealPhotoForItem(item);
@@ -2417,7 +2423,7 @@ model-viewer::part(default-ar-button) {
       return `
         <article class="product-card ${isAvail ? "" : "unavailable"}">
           <div>
-            <div class="product-thumb-wrap" onclick="open3DViewer('${item.id}', 'AR')" title="Voir en Real-Life AR">
+            <div class="product-thumb-wrap" onclick="open3DViewer('${item.id}', 'AR')" title="Voir le modèle 3D en réalité augmentée">
               ${!isAvail ? `<span class="soldout-pill">Épuisé</span>` : ""}
               <span class="ar-corner-badge">AR Real Life</span>
               ${getCulinaryMedia(item, false)}
@@ -2441,7 +2447,7 @@ model-viewer::part(default-ar-button) {
                 + Panier
               </button>
               <button class="btn-3d-mini" onclick="open3DViewer('${item.id}', 'AR')">
-                AR / Table
+                Voir en AR
               </button>
             </div>
           </div>
