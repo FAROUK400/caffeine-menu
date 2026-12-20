@@ -1513,6 +1513,68 @@ model-viewer::part(default-ar-button) {
     }
 
   </style>
+
+<style id="reference-design-overrides">
+/* Reference design: espresso / gold mobile-first menu */
+body { background:#120e0b; color:#f7f1e8; }
+.topbar { background:rgba(18,14,11,.97); border-bottom:1px solid rgba(211,174,105,.28); }
+.topbar-inner.reference-header { max-width:1120px; min-height:66px; padding:9px 14px; display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:8px; flex-wrap:nowrap; }
+.reference-brand { width:40px; height:40px; justify-content:center; gap:0; }
+.reference-brand .brand-emblem { width:38px; height:38px; }
+.reference-brand #headerShopName { display:none; }
+.reference-page-title { margin:0; text-align:center; font-size:clamp(.92rem,3.5vw,1.2rem); font-weight:850; letter-spacing:.035em; color:#f8f1e7; white-space:nowrap; }
+.reference-header-actions { display:flex; align-items:center; justify-content:flex-end; gap:7px; }
+.reference-icon-btn { width:34px; height:36px; border:0; background:transparent; color:#d8b979; font-size:30px; line-height:1; cursor:pointer; }
+.reference-cart { padding:7px 9px; min-height:34px; border-radius:18px; font-size:.7rem; }
+.reference-admin { padding:0; background:transparent; border:0; }
+.reference-admin .mode-btn { padding:7px 9px; font-size:.68rem; border:1px solid rgba(211,174,105,.35); border-radius:16px; }
+.menu-container { max-width:1120px; margin:0 auto; padding:9px 12px 90px; }
+.hero-heading-row { margin:0 0 7px; justify-content:flex-end; }
+.hero-heading-row .page-heading { display:none; }
+.search-row { width:100%; max-width:100%; margin:0; }
+.search-box { min-height:34px; border-radius:18px; background:#1c1712; border-color:rgba(211,174,105,.22); }
+.search-input { font-size:.78rem; }
+.category-bar { gap:16px; padding:7px 1px 12px; border-bottom:1px solid rgba(211,174,105,.2); margin-bottom:12px; }
+.cat-pill { padding:7px 1px 9px; border:0; border-radius:0; background:transparent; font-size:.68rem; font-weight:650; color:#c8bda9; }
+.cat-pill.active { color:#e7c477; background:transparent; border-bottom:2px solid #d2aa62; box-shadow:none; }
+.featured-banner { min-height:158px; grid-template-columns:1fr .9fr; gap:8px; padding:17px 14px; margin-bottom:16px; border-radius:15px; border:1px solid rgba(220,187,126,.62); background:linear-gradient(90deg,rgba(24,18,13,.96),rgba(24,18,13,.72)),radial-gradient(circle at 85% 50%,rgba(198,155,82,.35),transparent 55%),#2a2119; box-shadow:0 8px 22px rgba(0,0,0,.3); }
+.featured-tag { font-size:.58rem; padding:4px 7px; }
+.featured-title { font-size:1rem; line-height:1.2; }
+.featured-desc { font-size:.72rem; line-height:1.4; margin-bottom:9px; }
+.featured-visual-stage { min-height:125px; border-radius:12px; }
+.btn-ar-outline,.btn-gold-solid { min-height:32px; padding:7px 10px; font-size:.68rem; border-radius:9px; }
+.category-section { margin:0 0 18px; }
+.section-header { margin:0 2px 9px; }
+.section-title { font-size:.95rem; letter-spacing:.02em; }
+.products-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.product-card { padding:8px; gap:8px; border-radius:13px; background:linear-gradient(160deg,#30261e,#211912); border:1px solid rgba(205,174,124,.28); box-shadow:0 5px 14px rgba(0,0,0,.25); }
+.product-thumb-wrap { height:clamp(112px,35vw,190px); border-radius:10px; background:#211912; border-color:rgba(211,174,105,.18); }
+.product-photo-img { object-fit:cover; }
+.product-name { font-size:.82rem; line-height:1.2; margin-top:7px!important; }
+.product-sub,.product-desc { font-size:.66rem; line-height:1.35; }
+.product-price { font-size:.82rem; color:#e7c477; }
+.product-price-row { margin:6px 0; }
+.product-actions { gap:5px; }
+.btn-add-cart,.btn-3d-mini { padding:7px 6px; min-height:30px; border-radius:9px; font-size:.62rem; }
+.ar-corner-badge { font-size:.56rem; }
+@media (min-width:768px) {
+ .menu-container { padding:22px 24px 100px; }
+ .products-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+ .product-thumb-wrap { height:210px; }
+ .featured-banner { min-height:220px; padding:26px; }
+}
+@media (max-width:390px) {
+ .topbar-inner.reference-header { grid-template-columns:36px minmax(0,1fr) auto; padding:8px 9px; gap:5px; }
+ .reference-brand,.reference-brand .brand-emblem { width:34px; height:34px; }
+ .reference-page-title { font-size:.86rem; }
+ .reference-header-actions { gap:3px; }
+ .reference-cart { padding:6px 7px; }
+ .reference-admin .mode-btn { padding:6px 7px; }
+ .featured-banner { grid-template-columns:1fr .78fr; padding:13px 10px; }
+ .featured-desc { font-size:.65rem; }
+}
+</style>
+
 </head>
 <body>
   <!-- Toast Banner -->
@@ -1520,36 +1582,25 @@ model-viewer::part(default-ar-button) {
 
   <!-- Top Navigation Header -->
   <header class="topbar">
-    <div class="topbar-inner">
-      <button class="brand-mark" onclick="switchView('menu')" title="Retour au menu">
+    <div class="topbar-inner reference-header">
+      <button class="brand-mark reference-brand" onclick="switchView('menu')" title="Retour au menu" aria-label="Accueil">
         <div class="brand-emblem" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f3d27a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
-            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
-            <line x1="6" y1="2" x2="6" y2="4"/>
-            <line x1="10" y1="2" x2="10" y2="4"/>
-            <line x1="14" y1="2" x2="14" y2="4"/>
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>
           </svg>
         </div>
-        <div class="brand-title-wrap">
-          <span class="brand-title" id="headerShopName">CAFÉ &amp; SPÉCIALITÉS</span>
-          <span class="brand-sub">Menu Digital • Real-Life AR • Commande Table</span>
+        <span class="brand-title" id="headerShopName">CAFÉ &amp; SPÉCIALITÉS</span>
+      </button>
+      <h1 class="reference-page-title">NOS SPÉCIALITÉS</h1>
+      <div class="reference-header-actions">
+        <button class="reference-icon-btn" onclick="document.getElementById('searchInput').focus(); document.getElementById('searchInput').scrollIntoView({behavior:'smooth',block:'center'});" aria-label="Rechercher">⌕</button>
+        <button class="icon-pill-btn reference-cart" onclick="openCartDrawer()" aria-label="Ouvrir le panier"><span>Panier</span><span id="headerCartBadge" class="cart-badge">0</span></button>
+        <div class="mode-switch reference-admin" role="tablist" aria-label="Navigation principale">
+          <button id="tabMenu" class="mode-btn active" role="tab" aria-selected="true" onclick="switchView('menu')" hidden><span>Menu</span></button>
+          <button id="tabAdmin" class="mode-btn" role="tab" aria-selected="false" onclick="switchView('admin')"><span>Admin</span></button>
         </div>
-      </button>
-
-      <div class="mode-switch" role="tablist" aria-label="Navigation principale">
-        <button id="tabMenu" class="mode-btn active" role="tab" aria-selected="true" onclick="switchView('menu')">
-          <span>Menu</span>
-        </button>
-        <button id="tabAdmin" class="mode-btn" role="tab" aria-selected="false" onclick="switchView('admin')">
-          <span>Dashboard Admin</span>
-        </button>
       </div>
-
-      <button class="icon-pill-btn" onclick="openCartDrawer()" aria-label="Ouvrir le panier">
-        <span>Panier</span>
-        <span id="headerCartBadge" class="cart-badge">0</span>
-      </button>
     </div>
   </header>
 
