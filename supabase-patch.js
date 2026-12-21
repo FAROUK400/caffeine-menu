@@ -54,6 +54,7 @@
     if (!(await guarded(r))) return;
     state.orders = (await r.json()).map((o) => ({
       id: "CMD-" + String(o.id).slice(0, 4).toUpperCase(),
+      dbId: o.id,
       table: o.table_number,
       itemsCount: (o.items || []).reduce((s, i) => s + (i.quantity || 0), 0),
       total: Math.round(o.total * 1000),
@@ -63,7 +64,27 @@
     if (state.activeView === "admin") { renderAdminKPIs(); renderRecentOrders(); }
   }
 
-  // ---------- Login admin ----------
+   window.renderRecentOrders = () => {
+    const el = document.getElementById("recentOrdersList");
+    if (!state.orders.length) { el.innerHTML = "<p>Aucune commande.</p>"; return; }
+    el.innerHTML = state.orders.map((o) => `
+      <div class="admin-item-row">
+        <div>
+          <strong>${escapeHtml(o.id)}</strong> • <strong>${escapeHtml(o.table)}</strong> (${escapeHtml(o.time)})
+          <div>${o.itemsCount} article(s) • Note : ${escapeHtml(o.note)}</div>
+        </div>
+        <strong>${formatPriceDT(o.total)}</strong>
+        <button class="btn-sm danger" onclick="fasakhCommande('${o.dbId}')">🗑 Fasakh</button>
+      </div>`).join("");
+  };
+
+  window.fasakhCommande = async (id) => {
+    if (!confirm("Tfasakh el commande?")) return;
+    const r = await rest(`orders?id=eq.${encodeURIComponent(id)}`, "DELETE", null, "return=representation", true);
+    if (!(await guarded(r))) return;
+    if (!(await r.json()).length) { showToast("Ma tfaskhetch (thabbet fel policy)."); return; }
+    loadOrders();
+  }; // ---------- Login admin ----------
   function gate() {
     const v = document.getElementById("adminView");
     if (!v) return;
