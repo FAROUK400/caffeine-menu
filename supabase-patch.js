@@ -184,4 +184,63 @@
     if (location.hash === "#admin") switchView("admin");
     setInterval(() => { if (token && state.activeView === "admin") loadOrders(); }, 15000);
   });
+
+  // ================= DESIGN V3 (style maquette) =================
+  const V3_CSS = `
+body{background:radial-gradient(circle at 50% -10%,#3a2a1b 0,#17110c 55%)!important}
+.featured-banner{border-radius:18px!important;border:1px solid rgba(231,196,119,.55)!important;background:linear-gradient(90deg,rgba(36,26,19,.97),rgba(36,26,19,.8)),#2a2019!important}
+.featured-title{font-size:1.05rem!important}
+.featured-cta-row .btn-gold-solid{display:none!important}
+.featured-visual-stage{border:0!important;background:none!important}
+.featured-visual-stage img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.cat-pill.active{color:#e7c477!important;border-bottom:2px solid #e7c477!important}
+.products-grid{gap:12px!important}
+.product-card.v3{display:flex!important;flex-direction:column;padding:10px!important;gap:6px!important;background:linear-gradient(160deg,rgba(58,43,30,.95),rgba(32,24,18,.97))!important;border:1px solid rgba(212,175,55,.22)!important;border-radius:16px!important;box-shadow:0 8px 20px rgba(0,0,0,.35)!important}
+.v3-img{position:relative;height:clamp(105px,30vw,150px);border-radius:12px;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 60%,rgba(212,175,55,.18),transparent 70%)}
+.v3-img .product-photo-img{width:100%;height:100%;object-fit:cover;padding:0}
+.v3-name{font-size:.9rem;font-weight:700;color:#f7f1e8;line-height:1.2;margin-top:4px}
+.v3-price{font-size:.78rem;font-weight:700;color:#e7c477}
+.v3-desc{font-size:.66rem;color:#bfae98;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.v3-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:6px}
+.v3-add{color:#e7c477;font-size:.68rem;font-weight:700;padding:4px 0;background:none;border:0}
+.v3-add:disabled{opacity:.4}
+.v3-ar{display:inline-flex;align-items:center;gap:4px;font-size:.62rem;font-weight:700;color:#e7c477;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.08);border-radius:10px;padding:5px 8px;white-space:nowrap}
+@media(max-width:700px){
+.topbar .reference-header .reference-admin,.topbar .reference-header .reference-cart{display:none!important}
+.reference-header{grid-template-columns:44px 1fr 44px!important}
+.reference-icon-btn{font-size:26px!important}
+.hero-heading-row>.search-row{display:none!important;position:static!important;transform:none!important;width:100%!important}
+body.search-open .hero-heading-row{height:auto!important;margin-bottom:8px!important}
+body.search-open .hero-heading-row>.search-row{display:block!important}
+body.search-open .search-input{width:100%!important;height:40px!important;border-radius:20px!important;color:#f7f1e8!important;padding:0 36px 0 38px!important}
+body.search-open .search-input::placeholder{color:#988671!important}
+}`;
+  const v3style = document.createElement("style");
+  v3style.textContent = V3_CSS;
+  document.head.appendChild(v3style);
+
+  const CUBE = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>';
+  window.renderProductCard = (item) => {
+    const ok = item.available !== false;
+    return `<article class="product-card v3 ${ok ? "" : "unavailable"}">
+      <div class="v3-img" onclick="open3DViewer('${item.id}','AR')">${ok ? "" : '<span class="soldout-pill">Épuisé</span>'}${getCulinaryMedia(item, false)}</div>
+      <h3 class="v3-name">${escapeHtml(item.name)}</h3>
+      <div class="v3-price">${formatPriceDT(item.price)}</div>
+      <p class="v3-desc">${escapeHtml(item.desc || "")}</p>
+      <div class="v3-actions">
+        <button class="v3-add" ${ok ? "" : "disabled"} onclick="addToCart('${item.id}')">Ajouter au panier</button>
+        <button class="v3-ar" onclick="open3DViewer('${item.id}','AR')">${CUBE} 3D / AR</button>
+      </div></article>`;
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const sb = document.querySelector(".reference-icon-btn");
+    if (sb) sb.onclick = () => {
+      document.body.classList.toggle("search-open");
+      const i = document.getElementById("searchInput");
+      if (i && document.body.classList.contains("search-open")) i.focus();
+    };
+    const ar = document.querySelector(".featured-cta-row .btn-ar-outline span");
+    if (ar) ar.textContent = "◈ Voir en 3D / AR";
+  });
 })();
