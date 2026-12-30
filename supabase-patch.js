@@ -56,7 +56,8 @@
       id: "CMD-" + String(o.id).slice(0, 4).toUpperCase(),
       dbId: o.id,
       table: o.table_number,
-      itemsCount: (o.items || []).reduce((s, i) => s + (i.quantity || 0), 0),
+      items: Array.isArray(o.items) ? o.items : [],
+      itemsCount: (o.items || []).reduce((s, i) => s + Number(i.quantity || i.qty || 1), 0),
       total: Math.round(o.total * 1000),
       note: o.note || "—",
       time: new Date(o.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })
@@ -67,15 +68,24 @@
    window.renderRecentOrders = () => {
     const el = document.getElementById("recentOrdersList");
     if (!state.orders.length) { el.innerHTML = "<p>Aucune commande.</p>"; return; }
-    el.innerHTML = state.orders.map((o) => `
+    el.innerHTML = state.orders.map((o) => {
+      const details = (o.items || []).map((item) => {
+        const qty = Number(item.quantity || item.qty || 1);
+        const name = escapeHtml(item.name || "Article");
+        const price = Number(item.unit_price_millimes ?? item.price ?? 0);
+        return `<div>${qty} × ${name} — ${formatPriceDT(price * qty)}</div>`;
+      }).join("");
+      return `
       <div class="admin-item-row">
-        <div>
+        <div style="flex:1;min-width:0">
           <strong>${escapeHtml(o.id)}</strong> • <strong>${escapeHtml(o.table)}</strong> (${escapeHtml(o.time)})
-          <div>${o.itemsCount} article(s) • Note : ${escapeHtml(o.note)}</div>
+          <div style="margin-top:6px">${details || `${o.itemsCount} article(s) — détails indisponibles`}</div>
+          <div>Note : ${escapeHtml(o.note)}</div>
         </div>
         <strong>${formatPriceDT(o.total)}</strong>
         <button class="btn-sm danger" onclick="fasakhCommande('${o.dbId}')">🗑 Fasakh</button>
-      </div>`).join("");
+      </div>`;
+    }).join("");
   };
 
   window.fasakhCommande = async (id) => {
